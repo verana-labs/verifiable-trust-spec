@@ -36,7 +36,7 @@ The rapid expansion of AI agents makes this even more urgent. Autonomous agents 
 
 **Verifiable Trust** is an open, decentralized trust layer designed to address these problems at their root. It introduces a model where every service, organization, and user agent can cryptographically prove its identity, authorization, and governance context — before any connection is established.
 
-The core idea is straightforward: a **Verifiable Service** presents verifiable credentials that identify its owner, describe its purpose, and prove its authorization within a governed ecosystem. A **Verifiable User Agent** resolves and verifies these credentials, queries a **Verifiable Public Registry** to confirm that they were issued by recognized authorities, and displays a **Proof-of-Trust** to the user — all before the first interaction takes place.
+The core idea is straightforward: a **Verifiable Service** presents verifiable credentials that identify its owner, describe its purpose, and prove its authorization within a governed ecosystem. A **Verifiable User Agent** resolves and verifies these credentials, queries a **Verifiable Public Registry** to confirm that they were issued by recognized authorities, and displays a **proof of trust** to the user — all before the first interaction takes place.
 
 A key consequence is that a Verifiable Service is not identified by an opaque URL, but by a **resolvable DID**. Its DID Document declares its service endpoints (a trusted channel endpoint, **MCP**, **A2A** or a plain **website**, for example), and a peer verifies the service before it connects. This inverts the familiar "connect first, verify later" pattern of today's internet into a "verify first, then connect" model that applies uniformly to humans, applications, and AI agents.
 
@@ -61,7 +61,7 @@ The key words MAY, MUST, MUST NOT, OPTIONAL, RECOMMENDED, REQUIRED, SHOULD, and 
 ~ A [[ref: VPR]] resource representing a legal/organizational entity that operates one or more [[ref: VSs]], each registered as a [[ref: verifiable service entry]] it owns, and MAY control [[ref: ecosystems]] and hold `Accreditation` entries in ecosystems. See [Corporation](https://verana-labs.github.io/verifiable-trust-vpr-spec/#corporation) in the VPR spec.
 
 [[def: credential schema, credential schemas]]:
-~ An [[ref: VPR]] resource which represents a verifiable credential definition and the associated accreditations and business rules for issuing, verifying or holding a credential linked to this credential schema.
+~ A `CredentialSchema` entry of a [[ref: VPR]], as the VPR spec defines it ([CredentialSchema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#credentialschema)).
 
 [[def: decentralized identifier, DID, DIDs]]:
 ~ A decentralized identifier, as specified in [[spec-norm:DID-CORE]].
@@ -75,6 +75,9 @@ The key words MAY, MUST, MUST NOT, OPTIONAL, RECOMMENDED, REQUIRED, SHOULD, and 
 [[def: ecosystem, ecosystems]]:
 ~ An `Ecosystem` entry of a [[ref: VPR]], as the VPR spec defines it ([Ecosystem](https://verana-labs.github.io/verifiable-trust-vpr-spec/#ecosystem)).
 
+[[def: Ecosystem DID, Ecosystem DIDs]]:
+~ The [[ref: DID]] that is the current identifier of the [[ref: verifiable service entry]] of an `Ecosystem` entry (`Ecosystem.vs_id`). It issues the VTJSCs of the credential schemas of that [[ref: ecosystem]]. Several `Ecosystem` entries of one [[ref: corporation]] MAY share it: an ecosystem is identified by its `id` in the [[ref: VPR]], not by this DID.
+
 [[def: essential credential schema, essential credential schemas]]:
 ~ Default [[ref: credential schema]], owned by an [[ref: ecosystem]], that provide the basis for a trust layer to exist in the ecosystem so that [[ref: VUA]] can generate a [[ref: proof of trust]].
 
@@ -84,8 +87,8 @@ The key words MAY, MUST, MUST NOT, OPTIONAL, RECOMMENDED, REQUIRED, SHOULD, and 
 [[def: holder, holders]]:
 ~ A role an entity might perform by possessing one or more verifiable credentials and generating verifiable presentations from them. A holder is often, but not always, a [[ref: subject]] of the verifiable credentials they are holding. Holders store their credentials in credential repositories. Example holders include organizations, persons, things.
 
-[[def: in force]]:
-~ Of an `Accreditation` entry, for trust resolution: within its effective window, and neither its participation nor its corporation excluded ([TR-12]). Differs from the VPR's *active*, which also requires the absence of a slash debt: a debt bars acts, it does not withdraw trust.
+[[def: indexer, indexers]]:
+~ A service that follows the transactions and the events of a [[ref: VPR]] and serves its current state, its history and its exchange records to [[ref: VSs]] and [[ref: VUAs]], which read the VPR through the indexers of their whitelist ([WL-VPR]). Its interface is defined by the Indexer specification of the same version, published in [verana-spec](https://github.com/verana-labs/verana-spec).
 
 [[def: issuer, issuers]]:
 ~ A role an entity can perform by asserting claims about one or more [[ref: subjects]], creating a verifiable credential from these claims, and transmitting the verifiable credential to a [[ref: holder]]. Example issuers include corporations, non-profit organizations, trade associations, governments, and individuals.
@@ -99,11 +102,26 @@ The key words MAY, MUST, MUST NOT, OPTIONAL, RECOMMENDED, REQUIRED, SHOULD, and 
 [[def: participation, participations]]:
 ~ As in the VPR: a [[ref: verifiable service entry]] taking part in a [[ref: credential schema]] in a role, the triple (`vs_id`, `schema_id`, `role`) whose `ParticipationTrustDeposit` an ecosystem can slash or exclude ([TR-12]).
 
+[[def: presentable credential, presentable credentials]]:
+~ A credential that its holder's own [[ref: trust resolution]] accepts at the time the holder answers a request ([VT-PRES-VS-4]): not expired, not revoked, its `HOLDER` entry [[ref: recognized]] when the schema requires one ([TR-9]), and its issuer currently authorized under a `NO_DIGEST` schema ([TR-5]). Not to be confused with the VPR's *active*, which is a state of an `Accreditation` entry.
+
 [[def: proof of trust]]:
 ~ Visual representation using [[ref: essential credential schemas]] of a [[ref: trust resolution]] process of a [[ref: Verifiable Service]], for identifying the [[ref: VS]], its owner, and the [[ref: issuer]] of the verifiable credential of its owner.
 
+[[def: recognized]]:
+~ Of an `Accreditation` entry, for trust resolution: within its effective window, and neither its participation nor its corporation excluded ([TR-12]). Differs from the VPR's *active*, which also requires the absence of a slash debt: a debt bars acts, it does not withdraw trust.
+
+[[def: resolver, resolvers]]:
+~ A party, or a component of a party, that performs [[ref: trust resolution]] ([TR]): a [[ref: VS]] or a [[ref: VUA]] for its own decisions, or a service that performs it for others. A resolver applies its own whitelists ([WL-VPR], [WL-ECS]).
+
+[[def: service controller, controller of the service]]:
+~ The party that decides for a [[ref: VS]]: the [[ref: corporation]] that owns its [[ref: verifiable service entry]], acting through the persons or the systems it appoints. It issues the Service credential of the service ([VS-REQ-4]) and, for `ON_APPROVAL` schemas, approves or declines the presentation requests the service receives ([VT-DECL-MODE-4]). Not to be confused with the controller of a DID, nor with the corporation that controls an [[ref: ecosystem]].
+
 [[def: subject, subjects]]:
 ~ A thing about which claims are made. Example subjects include human beings, animals, things, and organization, a [[ref: DID]]...
+
+[[def: transition window, transition windows]]:
+~ The period during which a former identifier remains acceptable after it was replaced, by the rotation of the identifier of a [[ref: verifiable service entry]] or by the move of an ecosystem to another entry: it ends at the `transition_until` of the VPR event that replaced it. [TR-10] defines what a former identifier remains acceptable for.
 
 [[def: trust resolution]]:
 ~ Process run by, for example a [[ref: VUA]] or a [[ref: VS]], which purpose is to recursively resolve [[ref: DID]] by digging into [[ref: DID Documents]] and look for [[ref: linked-vp]] entries and their [[ref: issuer]] [[ref: DIDs]], and [[ref: ecosystem]] entries to gather whether the service provided by the [[ref: DID]] is trusted (and legitimate), or not.
@@ -124,13 +142,13 @@ The key words MAY, MUST, MUST NOT, OPTIONAL, RECOMMENDED, REQUIRED, SHOULD, and 
 ~ A digital identifier bound to cryptographic key material, such that another party can verify control of the identifier and resolve it to keys and endpoints, as specified in the [Trust Spanning Protocol (TSP) Specification](https://trustoverip.github.io/tswg-tsp-specification/). [[ref: DIDs]] are one type of VID. A [[ref: VPR]] registers VIDs without resolving them ([[ref: verifiable service entry]]); this specification requires the VIDs it resolves to be [[ref: DIDs]].
 
 [[def: verifiable public registry, VPR, VPRs]]:
-~ a public, normally decentralized network, which provides: ecosystem features, that can be used by all its [[ref: participants]]: create ecosystems, for each ecosystem, define its credential schemas, who can issue, verify credential of a specific credential schema,... For more information, please refer to [VPR Spec](https://verana-labs.github.io/verifiable-trust-vpr-spec/).
+~ The registry that the [VPR spec](https://verana-labs.github.io/verifiable-trust-vpr-spec/) defines: a public, ledger-based network that stores [[ref: ecosystems]], their [[ref: credential schemas]] and the accreditations of their [[ref: participants]].
 
 [[def: verifiable service, VS, VSs]]:
 ~ A service, identified by a resolvable [[ref: DID]], that can be deployed anywhere by its owner, that conforms to this spec, and that has a resolvable [[ref: proof of trust]]. A VS declares its service endpoints in its [[ref: DID Document]] (see [VS-SVC]); it MUST declare a service entry for each [[ref: trusted channel protocol]] it implements, DIDComm v2 at least, and MAY declare additional services such as MCP, A2A, a website, or any other service type.
 
 [[def: verifiable service entry, verifiable service entries]]:
-~ The registration of a [[ref: VID]] in a [[ref: VPR]] (a `VerifiableService` entry, referenced by `vs_id`): it records the owner [[ref: corporation]], the VS account that the service signs VPR messages with (`vs_account`), and the current value of the identifier; former values and their transition windows are known from the VPR's rotation events. Every `Accreditation` entry of a service references it, and a service MAY be registered without holding any `Accreditation` entry. See the [VPR spec](https://verana-labs.github.io/verifiable-trust-vpr-spec/#verifiableservice).
+~ The registration of a [[ref: VID]] in a [[ref: VPR]] (a `VerifiableService` entry, referenced by `vs_id`): it records the owner [[ref: corporation]], the VS account that the service signs VPR messages with (`vs_account`), and the current value of the identifier; former values and their [[ref: transition windows]] are known from the VPR's rotation events. Every `Accreditation` entry of a service references it, and a service MAY be registered without holding any `Accreditation` entry. See the [VPR spec](https://verana-labs.github.io/verifiable-trust-vpr-spec/#verifiableservice).
 
 [[def: verifiable user agent, VUA, VUAs]]:
 ~ A user agent for accessing and using [[ref: VSs]]. To be considered a [[ref: VUA]], a user agent must conform and enforce this spec, such as presenting a proof of trust to end user before accepting connecting to [[ref: VS]] compliant services, and refuse connecting to not compliant services.
@@ -142,11 +160,11 @@ The key words MAY, MUST, MUST NOT, OPTIONAL, RECOMMENDED, REQUIRED, SHOULD, and 
 
 *This section is non-normative.*
 
-When a user is invited to connect to a service, a verifiable trust-compliant user agent performs *trust resolution* on the service, presents the resulting Proof-of-Trust to the user, and prompts them to either accept or refuse the connection.
+When a user is invited to connect to a service, a verifiable trust-compliant user agent performs *trust resolution* on the service, presents the resulting proof of trust to the user, and prompts them to either accept or refuse the connection.
 
 ![proof-of-trust](./img/proof-of-trust.png)
 
-Trust Resolution is as simple as calling a method passing the DID of the service we want to resolve, to display a **Proof-of-Trust** to the end-user:
+Trust Resolution is as simple as calling a method passing the DID of the service we want to resolve, to display a **proof of trust** to the end-user:
 
 ```json
 resolve_trust("did:example:gaia")
@@ -211,7 +229,7 @@ Verifiable Trust introduces the following core concepts:
 - Verifiable Trust Credentials (VTC)
 - Essential Credential Schemas (ECS)
 
-The Proof-of-Trust is established by recursively resolving the credentials presented by (in this example) a service. What makes this trust verifiable is the use of cryptographic mechanisms built into Decentralized Identifiers (DIDs) and Verifiable Credentials, as applied across these five key concepts.
+The proof of trust is established by recursively resolving the credentials presented by (in this example) a service. What makes this trust verifiable is the use of cryptographic mechanisms built into Decentralized Identifiers (DIDs) and Verifiable Credentials, as applied across these five key concepts.
 
 Because these concepts are deeply interdependent, you may need to explore them together, and revisit them several times to fully grasp the Verifiable Trust model.
 
@@ -416,7 +434,7 @@ issuer --> holder: granted schema participant
 
 The roles of an `Accreditation` entry (`ECOSYSTEM`, `ISSUER_GRANTOR`, `VERIFIER_GRANTOR`, `ISSUER`, `VERIFIER`, `HOLDER`) are defined by the VPR spec ([Accreditation](https://verana-labs.github.io/verifiable-trust-vpr-spec/#accreditation)). A grantor is a participant that holds a grantor accreditation, under which it validates candidate issuers or verifiers.
 
-Example of a Json Schema credential schema:
+Example of a JSON Schema credential schema:
 
 ```json
 {
@@ -459,7 +477,7 @@ Example of a Json Schema credential schema:
 }
 ```
 
-### Verifiable Trust Json Schema Credentials (VTJSCs) and Verifiable Trust Credentials (VTCs)
+### Verifiable Trust JSON Schema Credentials (VTJSCs) and Verifiable Trust Credentials (VTCs)
 
 Data stored in a VPR is not verified at the time of storage, nor does it need to be. Verification happens outside the scope of the VPR.
 
@@ -469,9 +487,9 @@ The VPR provides registrations, not validations, leaving trust decisions and ver
 
 To make things verifiable, for a given credential schema:
 
-- Ecosystem creates a Credential Json Schema in a VPR, linked to its Ecosystem DID.
-- Ecosystem issues, with its DID, a **Json Schema Credential** linked to its credential **Json Schema** in the VPR
-- Then, authorized issuers can issue **Verifiable Trust Credentials** linked to the **Json Schema Credential** issued by Ecosystem DID.
+- Ecosystem creates a Credential JSON Schema in a VPR, linked to its Ecosystem DID.
+- Ecosystem issues, with its DID, a **JSON Schema Credential** linked to its credential **JSON Schema** in the VPR
+- Then, authorized issuers can issue **Verifiable Trust Credentials** linked to the **JSON Schema Credential** issued by Ecosystem DID.
 
 ```plantuml
 
@@ -484,7 +502,7 @@ object "CredentialSchema (in VPR)" as cs {
   id: 12345678
   json_schema: { "$id": ... "title": "ExampleCredential"}
 }
-object "Verifiable Trust Json Schema Credential" as jsc #3fbdb6 {
+object "Verifiable Trust JSON Schema Credential" as jsc #3fbdb6 {
   issuer: did:example:ecosystem
   jsonSchema: vpr:verana:vna-mainnet-1:cs:12345678
 }
@@ -517,11 +535,11 @@ With the Verifiable Trust concept now clearly established, we’re ready to dive
 
 ## Specification
 
-### [VT-JSON-SCHEMA-CRED-W3C] Verifiable Trust Json Schema Credential
+### [VT-JSON-SCHEMA-CRED-W3C] Verifiable Trust JSON Schema Credential
 
 To provide cryptographic evidence that data stored in a VPR (e.g., a credential JSON Schema) is authored and controlled by the Ecosystem that governs it, the **[[ref: corporation]] controlling the Ecosystem** issues a VTJSC (which is a [JSON Schema Credential](https://www.w3.org/TR/vc-json-schema/)) **after** creating the `CredentialSchema` entry in the VPR.
 
-The Json Schema Credential MUST be issued using the **Ecosystem DID recorded in the VPR** and MUST reference the corresponding `CredentialSchema` entry.
+The JSON Schema Credential MUST be issued using the **Ecosystem DID recorded in the VPR** and MUST reference the corresponding `CredentialSchema` entry.
 
 A VTJSC MUST include, at a minimum, the following attributes:
 
@@ -671,10 +689,10 @@ The Verifiable Trust Specification is **container-agnostic** and supports multip
   - no stable identifier may be anchored, issuer authorization being evaluated as [VT-DECL-ANCHOR-2] states
 
 - **IETF SD-JWT VC (`dc+sd-jwt`)**  
-  Suitable for private credentials, issued and presented as [VT-PROTO-6] states, where:
+  Suitable for private credentials of persons and of services, issued and presented over a trusted channel, and over OpenID4VC for the exchanges that need no exchange record ([VT-PROTO-6]), where:
   - selective disclosure is required (per-claim disclosures)
   - holder binding is required (`cnf`)
-  - interoperability with OpenID4VC wallets is more important than unlinkability
+  - the credential is to be anchored (dated issuance, revocation by the ecosystem, [VT-DECL-ANCHOR-3]), or interoperability with OpenID4VC wallets is wanted, and either is more important than unlinkability
 
   An SD-JWT VC does not provide unlinkability. Salted disclosures limit correlation. They do not remove it. Use AnonCreds when presentations must not be linkable.
 
@@ -1015,7 +1033,7 @@ AnonCreds VTCs provide the following privacy properties relevant to the Verifiab
 
 ### [VT-CRED-SDJWT] SD-JWT Verifiable Trust Credential (VTC)
 
-An SD-JWT Verifiable Trust Credential is a Verifiable Trust Credential issued as an [IETF SD-JWT VC](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-sd-jwt-vc-19) (`dc+sd-jwt`). SD-JWT VTCs provide **selective disclosure** through salted-hash disclosures and **holder binding** through the `cnf` claim, and are the natural container for OpenID4VCI issuance and OpenID4VP presentation flows. In this version an SD-JWT VTC is issued over OpenID4VCI and presented over OpenID4VP or the Digital Credentials API only, under a `NO_DIGEST` schema with no issuance fees ([VT-PROTO-6], [VT-DECL-ANCHOR-3]), and only under a `PERSON` schema: a `SERVICE` credential is presented over a trusted channel ([VT-PRES-VS]), which carries W3C and AnonCreds VTCs only in this version; no SD-JWT VTC is anchored.
+An SD-JWT Verifiable Trust Credential is a Verifiable Trust Credential issued as an [IETF SD-JWT VC](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-sd-jwt-vc-19) (`dc+sd-jwt`). SD-JWT VTCs provide **selective disclosure** through salted-hash disclosures and **holder binding** through the `cnf` claim. An SD-JWT VTC is issued and presented over a trusted channel ([VT-PROTO-ISS], [VT-PRES-VS]), under the `credential_anchoring` the ecosystem chooses for the schema ([VT-DECL-ANCHOR-3]). It is also the natural container for OpenID4VCI issuance and for OpenID4VP and Digital Credentials API presentation, which carry only the exchanges that need no exchange record ([VT-PROTO-6], [CIB-5], [PRB-5]). An SD-JWT schema is a `PERSON` or a `SERVICE` schema ([VT-CRED-SDJWT-10]).
 
 SD-JWT VC Type Metadata defines no property for the **governance** of a type. The schema properties `schema` and `schema_uri` existed in earlier revisions and were removed in [draft-12](https://www.ietf.org/archive/id/draft-ietf-oauth-sd-jwt-vc-12.txt); the same revision introduced the extensibility rule that a Type Metadata document "MAY contain additional top level or subordinate properties" and that "Consumers MUST ignore properties that are not understood". Verifiable Trust uses that extension point to carry the link to the Ecosystem that governs the type.
 
@@ -1027,21 +1045,21 @@ SD-JWT VC Type Metadata defines no property for the **governance** of a type. Th
 
 - [VT-CRED-SDJWT-4] An SD-JWT VTC MUST carry `vct#integrity`, the integrity metadata of the Type Metadata document it names, as defined by [SD-JWT VC](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-sd-jwt-vc-19). A relying party MUST verify it before using the document, and MUST fail verification when it does not match. Without this binding the link from the credential to its VTJSC rests on an unsigned document at a mutable URL; `vct#integrity` gives the SD-JWT container the same property that `credentialSchema` gives a W3C VTC ([VT-CRED-W3C]) and that the AnonCreds method gives an AnonCreds VTC through the relationship it carries for the AnonCreds Schema ([VT-CRED-ANON]).
 
-- [VT-CRED-SDJWT-5] During trust resolution, the VTJSC referenced under [VT-CRED-SDJWT-3] MUST be verified per [TR-3], and the issuer MUST be verified as authorized per [TR-5]: as **currently authorized**, the schema being `NO_DIGEST` in this version ([VT-DECL-ANCHOR-3]). Issuer authorization at credential reception time is enforced by the holder's wallet as specified in [CIT].
+- [VT-CRED-SDJWT-5] During trust resolution, the VTJSC referenced under [VT-CRED-SDJWT-3] MUST be verified per [TR-3], and the issuer MUST be verified as authorized per [TR-5]: at the effective issuance time given by the credential's digest when the schema's `credential_anchoring` is `DIGEST` or `REVOCABLE_DIGEST` ([TR-4]), as **currently authorized** when it is `NO_DIGEST`. Issuer authorization at credential reception time is enforced by the holder as specified in [CIT].
 
 - [VT-CRED-SDJWT-6] The relying party MUST determine the issuer [[ref: DID]] of an SD-JWT VTC as follows: when `iss` is a DID, that DID; otherwise, the DID carried as a URI SAN of the end-entity certificate of the `x5c` header. When neither yields a DID, verification MUST fail. The signing key MUST appear under `assertionMethod` in that DID's [[ref: DID Document]], and that DID MUST itself verify per [TR]. An X.509 certificate carrying the DID as a URI SAN conveys the key; the authority for that key is the DID Document.
 
-- [VT-CRED-SDJWT-7] An SD-JWT schema declares `NO_DIGEST` in this version ([VT-DECL-ANCHOR-3]): an issuer that needs revocation MUST use a [Token Status List](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-status-list-21), carry its reference in the `status` claim and keep the list available for the life of its credentials, and a relying party MUST evaluate that claim during trust resolution ([TR-11]). The base of the list MUST be declared in the issuer's DID Document as a `CredentialStatusList` service ([VS-SVC-8]) and the Status List Token MUST be signed by a key of the issuer DID ([VS-SVC-9]): the credential names the list, the DID Document vouches for the base, and the signature proves the issuer controls what the list says.
+- [VT-CRED-SDJWT-7] Revocation follows the schema's `credential_anchoring` ([VT-DECL-ANCHOR-4]). Under `REVOCABLE_DIGEST`, the revocation of the credential's digest in the VPR is the revocation of the credential, consulted in every trust resolution ([TR-4]); a [Token Status List](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-status-list-21) MAY additionally be referenced in the `status` claim, for suspension or for relying parties outside Verifiable Trust, and is never the only signal. Under `DIGEST` or `NO_DIGEST`, an issuer that needs revocation MUST use a Token Status List, carry its reference in the `status` claim and keep the list available for the life of its credentials, and a relying party MUST evaluate that claim during trust resolution ([TR-11]). In both cases the base of the list MUST be declared in the issuer's DID Document as a `CredentialStatusList` service ([VS-SVC-8]) and the Status List Token MUST be signed by a key of the issuer DID ([VS-SVC-9]): the credential names the list, the DID Document vouches for the base, and the signature proves the issuer controls what the list says.
 
-- [VT-CRED-SDJWT-10] An SD-JWT schema MUST declare `subject_kind` `PERSON` in this version: the VPR accepts `SD_JWT` for `SERVICE` schemas, but a `SERVICE` credential is presented over a trusted channel, and [VT-PROTO-6] carries no SD-JWT VTC there yet; a later version lifts the restriction without a VPR change.
+- [VT-CRED-SDJWT-10] An SD-JWT schema declares `subject_kind` `PERSON` or `SERVICE`. An SD-JWT VTC of a `SERVICE` schema is issued and presented over a trusted channel only ([VT-PROTO-ISS], [VT-PRES-VS]), under a `presentation_mode` of `ON_REQUEST` or `ON_APPROVAL` ([VT-DECL-MODE]): it is issued to, and presented by, a software that the channel authenticates ([VT-CHAN-1]), and the OpenID4VC protocol endpoints identify no peer ([VS-REQ-8]). A [[ref: VS]] MUST NOT issue a credential of a `SERVICE` schema over OpenID4VCI, nor request its presentation over OpenID4VP or the Digital Credentials API.
 - [VT-CRED-SDJWT-8] An SD-JWT VTC is a **private credential**. It MUST NOT be published as a Linked Verifiable Presentation in a [[ref: DID Document]]. Public Verifiable Trust Credentials, including the Essential Credential Schemas that a [[ref: VS]] presents, use the W3C container ([VT-CRED-W3C]), whose effective issuance time [TR-4] determines.
-- [VT-CRED-SDJWT-9] The claims of an SD-JWT VTC are the `credentialSubject` properties of the schema's JSON Schema, carried as top-level claims of the payload under the same names, except `id`: whether a `PERSON` credential carries a subject identifier, as `sub`, is decided by the schema ([VT-DECL-SUBJECT]); the constraints of the JSON Schema apply to the claim values, and the `claims` paths of the Type Metadata name them at the top level.
+- [VT-CRED-SDJWT-9] The claims of an SD-JWT VTC are the `credentialSubject` properties of the schema's JSON Schema, carried as top-level claims of the payload under the same names, except `id`, the subject identifier, which is carried as `sub`: a `SERVICE` credential issued to a [[ref: VS]] MUST carry the DID of that VS as `sub` ([VT-PROTO-ISS-5]), a `SERVICE` credential issued to a software instance that has no DID carries none ([VT-DECL-SUBJECT-4]), and whether a `PERSON` credential carries one is decided by the schema ([VT-DECL-SUBJECT]); the constraints of the JSON Schema apply to the claim values, and the `claims` paths of the Type Metadata name them at the top level.
 
 #### SD-JWT VTCs: Digest and Issuance Time
 
 The **digest of an SD-JWT VTC** is the hash, with the `digest_algorithm` of the schema, of the exact bytes of its issuer-signed JWT in compact serialization (header, payload and signature, without any disclosure or key-binding JWT), encoded as `digestJCS` is (standard base64 with padding). The issuer-signed JWT is transmitted unchanged in every presentation whatever claims the holder discloses, so the digest is computed once by the issuer before delivery and recomputed by any verifier from any presentation. The issuer-signed JWT is already a correlator across verifiers; anchoring its digest adds no linkability.
 
-In this version an SD-JWT schema declares `NO_DIGEST` ([VT-DECL-ANCHOR-3]): no digest is anchored, `iat` is an issuer-asserted value that a relying party MUST NOT treat as a proven issuance time, and the issuer MUST be currently authorized at the evaluated time ([TR-5]). The digest is defined for a later version that anchors SD-JWT VTCs through the `CredentialIssuance` transaction, as [VT-CRED-W3C] requires for `digestJCS`.
+When the schema's `credential_anchoring` is `DIGEST` or `REVOCABLE_DIGEST`, the issuer MUST anchor that digest in the VPR through the `CredentialIssuance` transaction before delivering the credential, exactly as [VT-CRED-W3C] requires for `digestJCS`; the event of the issuance transaction then gives the effective issuance time and the entry the credential was issued under, and, under `REVOCABLE_DIGEST`, the `Digest` entry its revocation ([TR-4], [CIT-4], [VT-CRED-SDJWT-7]). When it is `NO_DIGEST`, no digest is anchored, `iat` is an issuer-asserted value that a relying party MUST NOT treat as a proven issuance time, and the issuer MUST be currently authorized at the evaluated time ([TR-5]).
 
 Issuer authorization checks at credential reception time are covered by [CIT].
 
@@ -1110,7 +1128,7 @@ A relying party holding any mdoc VTC or presentation can therefore walk the `io.
 
 ### [VT-DECL] Credential Schema Declaration
 
-Each `CredentialSchema` entry of a [[ref: VPR]] declares, beyond its Json Schema and its onboarding modes, what the credentials of the schema are for and how agents handle them. The attributes and their values are defined by the VPR spec ([CredentialSchema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#credentialschema)); this section states what agents do with each value:
+Each `CredentialSchema` entry of a [[ref: VPR]] declares, beyond its JSON Schema and its onboarding modes, what the credentials of the schema are for and how agents handle them. The attributes and their values are defined by the VPR spec ([CredentialSchema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#credentialschema)); this section states what agents do with each value:
 
 - `subject_kind`: `SERVICE` when credentials are issued to a software (a [[ref: VS]] identified by its [[ref: DID]], or an instance of a software such as a [[ref: VUA]]), `PERSON` when they are issued to a natural person and held in that person's [[ref: VUA]];
 - `presentation_mode`, for `SERVICE` schemas only: `PUBLIC`, `ON_REQUEST` or `ON_APPROVAL`;
@@ -1127,9 +1145,9 @@ The VPR stores the declaration. Verifiable Services and Verifiable User Agents M
 
 #### [VT-DECL-ANCHOR] Credential anchoring
 
-- [VT-DECL-ANCHOR-1] `DIGEST` and `REVOCABLE_DIGEST`, the two values of an **anchored** schema: the issuer MUST anchor the digest of every credential of the schema in the VPR through the `CredentialIssuance` transaction before delivering it, as specified for the container ([VT-CRED-W3C] for W3C VTCs; SD-JWT and mdoc VTCs are not anchored in this version, [VT-DECL-ANCHOR-3]). The anchoring transaction gives the credential's effective issuance time and the entry it was issued under ([TR-4]), issuer authorization is evaluated at that time ([TR-5]), and the holder checks the anchoring at reception ([CIT-4]). Under `DIGEST` nothing more is written: a W3C credential under `DIGEST` is withdrawn by its publisher removing it from its DID Document or by its expiry, and nothing else: an ecosystem that must revoke W3C credentials declares `REVOCABLE_DIGEST`. Under `REVOCABLE_DIGEST` ([VT-DECL-ANCHOR-4]) the digest is also kept as a `Digest` entry and **the revocation of the digest is the revocation of the credential**, by the owner of the anchoring entry (the issuer's corporation), by the corporation of an active grantor above the issuer's entries, or by the ecosystem controlling the schema. A status mechanism native to the container MAY additionally be carried, for a status the VPR does not express (such as suspension) or for relying parties outside Verifiable Trust; it is never the only revocation signal, and a revoked digest is final whatever it says. Before delivering, the issuer SHOULD verify through its indexer that its issuance transaction is the earliest anchoring of that digest under its entry, whose block time is the effective issuance time ([TR-4]): a duplicate of its own does not change it, and an anchoring under another entry is disregarded.
+- [VT-DECL-ANCHOR-1] `DIGEST` and `REVOCABLE_DIGEST`, the two values of an **anchored** schema: the issuer MUST anchor the digest of every credential of the schema in the VPR through the `CredentialIssuance` transaction before delivering it, as specified for the container ([VT-CRED-W3C] for W3C VTCs, [VT-CRED-SDJWT] for SD-JWT VTCs; mdoc VTCs are not anchored in this version, [VT-DECL-ANCHOR-3]). The anchoring transaction gives the credential's effective issuance time and the entry it was issued under ([TR-4]), issuer authorization is evaluated at that time ([TR-5]), and the holder checks the anchoring at reception ([CIT-4]). Under `DIGEST` nothing more is written: for SD-JWT, revocation, if any, uses the mechanism native to the container, as under [VT-DECL-ANCHOR-2]; a W3C credential under `DIGEST` is withdrawn by its publisher removing it from its DID Document or by its expiry, and nothing else: an ecosystem that must revoke W3C credentials declares `REVOCABLE_DIGEST`. Under `REVOCABLE_DIGEST` ([VT-DECL-ANCHOR-4]) the digest is also kept as a `Digest` entry and **the revocation of the digest is the revocation of the credential**, by the owner of the anchoring entry (the issuer's corporation), by the corporation of an active grantor above the issuer's entries, or by the ecosystem controlling the schema. A status mechanism native to the container MAY additionally be carried, for a status the VPR does not express (such as suspension) or for relying parties outside Verifiable Trust; it is never the only revocation signal, and a revoked digest is final whatever it says. Before delivering, the issuer SHOULD verify through its indexer that its issuance transaction is the earliest anchoring of that digest under its entry, whose block time is the effective issuance time ([TR-4]): a duplicate of its own does not change it, and an anchoring under another entry is disregarded.
 - [VT-DECL-ANCHOR-2] `NO_DIGEST`: no credential digest is anchored. The issuer MUST be currently authorized at the evaluated time ([TR-5]); revocation uses the mechanism native to the container, which the issuer MUST keep available for the life of its credentials: the Token Status List of [VT-CRED-SDJWT-7] and [VT-CRED-MDOC-7], whose base the issuer MUST declare in its DID Document and whose token it MUST sign ([VS-SVC-8], [VS-SVC-9]), or the revocation registry of [VT-CRED-ANON], published and resolved as the AnonCreds method of the issuer's DID method defines ([VS-SVC-8]); the holder enforces issuer authorization at reception ([CIT-3]) and the `CredentialIssuance` when fees are due ([CIT-5]).
-- [VT-DECL-ANCHOR-3] The VPR requires an anchored value (`DIGEST` or `REVOCABLE_DIGEST`) for `W3C_JSONLD` and `NO_DIGEST` for `ANONCREDS` (a verifier never sees an AnonCreds credential, only a proof derived from it, so no digest can be recomputed). For `SD_JWT` and `MDOC` the VPR lets the ecosystem choose: an anchored value gives dated issuance, credentials that survive the issuer's termination, revocation by the ecosystem governance (`REVOCABLE_DIGEST`) and issuance fees enforced by the digest; `NO_DIGEST` gives herd privacy of revocation checks, cheap bulk revocation and compatibility with existing SD-JWT and mdoc deployments. For `SD_JWT` and `MDOC`, this version of this specification REQUIRES `NO_DIGEST`, with issuance fees of 0 along the issuer's branch: SD-JWT and mdoc VTCs are issued over OpenID4VCI only ([VT-PROTO-6], [CIB-5]), which carries no `CredentialIssuance`; anchored and fee-bearing SD-JWT and mdoc schemas are deferred to a later version (for mdoc, documents are issued in batches of copies ([VT-CRED-MDOC-8]), and anchoring would cost one transaction per copy, and one `Digest` entry per copy under `REVOCABLE_DIGEST`). The choice is immutable, since changing it would change the rule applied to credentials already issued.
+- [VT-DECL-ANCHOR-3] The VPR requires an anchored value (`DIGEST` or `REVOCABLE_DIGEST`) for `W3C_JSONLD` and `NO_DIGEST` for `ANONCREDS` (a verifier never sees an AnonCreds credential, only a proof derived from it, so no digest can be recomputed). For `SD_JWT` and `MDOC` the VPR lets the ecosystem choose: an anchored value gives dated issuance, credentials that survive the issuer's termination, revocation by the ecosystem governance (`REVOCABLE_DIGEST`) and issuance fees enforced by the digest; `NO_DIGEST` gives herd privacy of revocation checks, cheap bulk revocation and compatibility with existing SD-JWT and mdoc deployments. For `SD_JWT` this specification leaves that choice to the ecosystem: credentials of an anchored schema, and of a `NO_DIGEST` schema with issuance fees along the issuer's branch, are issued over a trusted channel, where the `CredentialIssuance` is recorded and checked ([VT-PROTO-ISS], [CIT-4], [CIT-5]); only those of a `NO_DIGEST` schema with issuance fees of 0 along the issuer's branch can also be issued over OpenID4VCI, which carries no `CredentialIssuance` ([CIB-5]). For `MDOC`, this version of this specification REQUIRES `NO_DIGEST`, with issuance fees of 0 along the issuer's branch: an mdoc is issued over OpenID4VCI only ([VT-CRED-MDOC-9], [CIB-5]), which carries no `CredentialIssuance`; anchored and fee-bearing mdoc schemas are deferred to a later version (mdoc documents are issued in batches of copies ([VT-CRED-MDOC-8]), and anchoring would cost one transaction per copy, and one `Digest` entry per copy under `REVOCABLE_DIGEST`). The choice is immutable, since changing it would change the rule applied to credentials already issued.
 - [VT-DECL-ANCHOR-4] `REVOCABLE_DIGEST`: the issuance transaction persists the digest as a `Digest` entry, kept until the credential expires and deleted then; the owner of the anchoring entry, a grantor above the issuer's entries or the ecosystem controlling the schema revokes the credential by revoking the digest ([Revoke Digest](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-di-msg-2-revoke-digest)) ([TR-4]). Every credential of such a schema MUST carry an expiry (`validUntil` for W3C, `exp` for SD-JWT, `validityInfo.validUntil` for mdoc), the issuer MUST give that expiry to the issuance transaction (`credential_valid_until`), and the holder MUST refuse at reception a credential whose expiry is absent or differs from the entry's ([CIT-4]): once the entry is gone the credential is dead on its own expiry, and a renewal is a new credential with a new digest. `DIGEST` suits credentials whose life is the life of what they describe, such as a self-issued Service credential; `REVOCABLE_DIGEST` suits credentials an ecosystem must be able to withdraw. The choice is immutable.
 
 #### [VT-DECL-SUBJECT] Subject kind
@@ -1147,8 +1165,8 @@ In this section, the holder is the software that holds the credential: a [[ref: 
 
 - [VT-DECL-MODE-1] `PUBLIC`: the credential is made available to verifiers by publication only. The holder MUST publish it in its DID Document as a Linked Verifiable Presentation per [VT-CRED-W3C-LINKED-VP], MUST remove or replace it when it expires or is revoked, and MUST NOT present it through any other channel. The VPR requires `W3C_JSONLD` for a `PUBLIC` schema. Anyone can read a published credential: reading it is not a presentation request, and [PRB], [PRT] and [VT-DECL-RECORD] do not apply to it. A `PUBLIC` schema therefore collects no verification fees; the `verification_fees` of its `Accreditation` entries SHOULD be 0.
 - [VT-DECL-MODE-2] A credential of a schema whose `presentation_mode` is not `PUBLIC`, and any credential of a `PERSON` schema, MUST NOT be published in a DID Document.
-- [VT-DECL-MODE-3] `ON_REQUEST`: upon a presentation request from a verifier that satisfies [PRT-3] (under a `verifier_onboarding_mode` of `OPEN` every peer is authorized to request the presentation, under `CREDENTIAL` every peer whose DID Document publishes the required credential ([PRT-3]), in both cases without requiring a `VERIFIER` entry; under the other modes the verifier holds an active `VERIFIER` entry for the schema), the holder MUST present its active credentials of the schema without the intervention of its controller, one by one and most recently received first, each after the checks of [VT-PRES-VS-6] and [VT-PRES-VS-9] when they apply ([VT-PRES-VS-4]).
-- [VT-DECL-MODE-4] `ON_APPROVAL`: as [VT-DECL-MODE-3], but the holder MUST obtain the approval of its controller for each presentation request before disclosing whether it holds a credential of the schema, and before any `CredentialPresentation` transaction is sent or any fee is paid; the controller selects the credentials to present, and when approval is denied the holder MUST decline the request without disclosing anything ([VT-PRES-VS-5]). See [VT-PRES-VS].
+- [VT-DECL-MODE-3] `ON_REQUEST`: upon a presentation request from a verifier that satisfies [PRT-3] (under a `verifier_onboarding_mode` of `OPEN` every peer is authorized to request the presentation, under `CREDENTIAL` every peer whose DID Document publishes the required credential ([PRT-3]), in both cases without requiring a `VERIFIER` entry; under the other modes the verifier holds an active `VERIFIER` entry for the schema), the holder MUST present its [[ref: presentable credentials]] of the schema without the intervention of its [[ref: service controller]], one by one and most recently received first, each after the checks of [VT-PRES-VS-6] and [VT-PRES-VS-9] when they apply ([VT-PRES-VS-4]).
+- [VT-DECL-MODE-4] `ON_APPROVAL`: as [VT-DECL-MODE-3], but the holder MUST obtain the approval of its [[ref: service controller]] for each presentation request before disclosing whether it holds a credential of the schema, and before any `CredentialPresentation` transaction is sent or any fee is paid; the controller selects the credentials to present, and when approval is denied the holder MUST decline the request without disclosing anything ([VT-PRES-VS-5]). See [VT-PRES-VS].
 
 #### [VT-DECL-RECORD] Exchange records
 
@@ -1159,7 +1177,7 @@ In this section, the holder is the software that holds the credential: a [[ref: 
 #### [VT-DECL-HOLDER] Holder Accreditation entries
 
 - [VT-DECL-HOLDER-1] When a schema sets `holder_onboarding_mode` to `ISSUER_ONBOARDING_PROCESS`, the `HOLDER` `Accreditation` entry records the relationship that the issuer validated with the holder for that schema, effective for the period of the entry. A credential is an artifact issued under that relationship: the subject MUST hold an active `HOLDER` entry for the schema, validated by the issuer's `ISSUER` entry, before the issuer issues the credential, and the issuer MAY issue successive credentials under the same entry (renewal, update of claims) while its `ISSUER` entry is the validator of that `HOLDER` entry. When the issuer's `ISSUER` entry has changed (re-onboarding after expiry or revocation, change of validator), the holder opens a new `HOLDER` entry validated by the new `ISSUER` entry before the next issuance, and the previous entry keeps covering the credentials issued under it ([TR-9]).
-- [VT-DECL-HOLDER-2] The relationship bounds the credential: a credential of such a schema is trusted only while the `HOLDER` entry it was issued under is [[ref: in force]] ([TR-9]), whatever the credential's own validity period, and the revocation of the entry withdraws trust from every credential issued under it. A credential MAY be valid for a shorter period than the entry; a credential whose validity exceeds the entry is trusted only until the entry ends. For a credential of a `NO_DIGEST` schema, which carries no issuance time and names no entry, [TR-9] accepts any `HOLDER` entry of the subject in force and validated by the issuer: a re-onboarding with the same issuer restores trust in the credentials of the earlier relationship, and an issuer that must keep them withdrawn revokes them through the container's native mechanism ([VT-DECL-ANCHOR-2]).
+- [VT-DECL-HOLDER-2] The relationship bounds the credential: a credential of such a schema is trusted only while the `HOLDER` entry it was issued under is [[ref: recognized]] ([TR-9]), whatever the credential's own validity period, and the revocation of the entry withdraws trust from every credential issued under it. A credential MAY be valid for a shorter period than the entry; a credential whose validity exceeds the entry is trusted only until the entry ends. For a credential of a `NO_DIGEST` schema, which carries no issuance time and names no entry, [TR-9] accepts any `HOLDER` entry of the subject that is [[ref: recognized]] and validated by the issuer: a re-onboarding with the same issuer restores trust in the credentials of the earlier relationship, and an issuer that must keep them withdrawn revokes them through the container's native mechanism ([VT-DECL-ANCHOR-2]).
 
 ### [ECS] Essential Credential Schemas
 
@@ -1176,7 +1194,7 @@ Ecosystems can create Essential Credential Schemas (ECS) by creating an [[ref: E
 - Service;
 - Organization;
 - Persona;
-- UserAgent;
+- User Agent;
 - Badge.
 
 #### [ECS-EC] Essential Credential Schemas Ecosystem
@@ -1198,14 +1216,14 @@ To verify that a `CredentialSchema` entry in a VPR is an Essential Credential Sc
 | Schema | Digest |
 |---|---|
 | ServiceCredential | `sha384-0v+BAFGpnBX/RVqH9dUlMglxMrD4AKy4qUtb1lMN4iW9I2gO7XjcUfmGOf0oInP3` |
-| OrganizationCredential | `sha384-g9DnERuFRiEo8+E6JhOH4sw/inexEv8jgaFn42A8QtArNxOSn244l+W1R875C2jc` |
+| OrganizationCredential | `sha384-QavjwIoCcKbT3Nsc9M/O6v/wfZAVspyhAALWAYt5aGjEMmF9Ieox47ygGTXtz0Rs` |
 | PersonaCredential | `sha384-upB036Jcqw2Z50NlVK7XqwjjnH7G+R53ilCdmhKv4YdA5ZBy6wygjBwkj4v/2ZV+` |
 | UserAgentCredential | `sha384-rIWkh3zBD1Ak7CNGpAwZ/ONSmf+ywOYSF3H60ULc9/a1ZYKv6EqiQMJ2dm8dOfjm` |
 | BadgeCredential | `sha384-ZxJ2aRpoF/5DJSILWwOES6bmpMg3RZYOfO2CCF8hC/YDNvU+PhCqAnAXq/66nXCq` |
 
 The `$id` property is excluded because it contains the VPR-specific schema identifier, which varies across deployments. The remaining schema content is identical for all conforming ECS Ecosystems.
 
-#### [ECS-SERVICE] Service Credential Json Schema
+#### [ECS-SERVICE] Service Credential JSON Schema
 
 Used to identify Verifiable Services.
 
@@ -1230,7 +1248,7 @@ Credential subject object of schema MUST contain the following attributes:
 - `privacyPolicyUri` (string) (mandatory): URI of the privacy policy of the service. URI format, max length: 4096 chars.
 - `privacyPolicyDigestSri` (string) (mandatory): Subresource Integrity digest of the `privacyPolicyUri` resource, encoded as <algorithm>-<base64-digest> (SRI format). Max length: 256 chars.
 
-the resulting `json_schema` attribute will be the following Json Schema.
+the resulting `json_schema` attribute will be the following JSON Schema.
 
 - `$id`: `VPR_CHAIN_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its chain id and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
 
@@ -1320,9 +1338,11 @@ the resulting `json_schema` attribute will be the following Json Schema.
 }
 ```
 
-#### [ECS-ORG] Organization Credential Json Schema
+#### [ECS-ORG] Organization Credential JSON Schema
 
-Used to identify Organizations that operate Verifiable Services.
+Used to identify Organizations that operate Verifiable Services: the Organization credential identifies the controller of a service.
+
+The attributes that identify the organization take their names, formats and code lists from the Legal Entity Reference Data of the Global Legal Entity Identifier System (the LEI Common Data File format published by [GLEIF](https://www.gleif.org)), so that an organization is described in an Organization credential as it is in an LEI record. The organization does not need an LEI.
 
 [Permanent link to schema](https://verana-labs.github.io/verifiable-trust-spec/schemas/v5/org.json)
 
@@ -1331,8 +1351,8 @@ Credential subject object of schema MUST contain the following attributes:
 - `id` (string) (*mandatory*): the [[ref: DID]] of the organization the credential has been issued to, which is the subject of the [[ref: verifiable credential]].  
   URI format, max length: 2048 chars.
 
-- `name` (string) (*mandatory*): name of the organization.  
-  UTF8 charset, min length: 1 char, max length: 512 chars.
+- `legalName` (string) (*mandatory*): legal name of the organization, as its registration authority records it.  
+  UTF8 charset, min length: 1 char, max length: 500 chars, no leading, trailing or consecutive spaces.
 
 - `logoUri` (string) (*mandatory*): URI of the organization logo image (as shown in browsers and search engines).  
   Allowed media types of the dereferenced resource: `image/png`, `image/jpeg`, `image/svg+xml`.  
@@ -1341,36 +1361,86 @@ Credential subject object of schema MUST contain the following attributes:
 - `logoDigestSri` (string) (*mandatory*): Subresource Integrity digest of the `logoUri` resource, encoded as <algorithm>-<base64-digest> (SRI format).  
   Max length: 256 chars.
 
-- `registryId` (string) (*mandatory*): identifier of the organization in an external authoritative registry (e.g., company register).  
-  UTF8 charset, min length: 1 char, max length: 256 chars.
+- `registrationAuthorityId` (string) (*mandatory*): code of the register in which the organization is entered, taken from the [GLEIF Registration Authorities List](https://www.gleif.org/en/about-lei/code-lists/gleif-registration-authorities-list). Two reserved codes of that list are used: `RA999999` when the organization is entered in no register, and `RA888888` when its register is not in the list. GLEIF reserves `RA888888` as an interim code, for the time it takes to add a register to the list at the request of an LEI issuer. This specification gives it a lasting meaning, any register that is not in the list, with no time limit: the issuer of an Organization credential is not an LEI issuer and cannot have a register added.  
+  Pattern: `^RA[0-9]{6}$`.
 
-- `registryUri` (string) (*optional*): URI pointing to the organization’s record in the external registry.  
-  URI format, max length: 4096 chars.
+- `otherRegistrationAuthorityId` (string) (*conditional*): designation of the register when it is not in the list. MUST be present when `registrationAuthorityId` is `RA888888`, and MUST NOT be present otherwise.  
+  UTF8 charset, min length: 1 char, max length: 500 chars, no leading, trailing or consecutive spaces.
 
-- `address` (string) (*mandatory*): postal address of the organization.  
-  UTF8 charset, min length: 1 char, max length: 1024 chars.
+- `registrationAuthorityEntityId` (string) (*conditional*): identifier of the organization in that register, written as the register writes it. MUST be present when the register assigns an identifier to the organization. MUST NOT be present when `registrationAuthorityId` is `RA999999`, nor when the register assigns none.  
+  UTF8 charset, min length: 1 char, max length: 500 chars, no leading, trailing or consecutive spaces.
 
-- `countryCode` (string) (*mandatory*): primary country of legal registration of the organization, expressed as an ISO 3166-1 alpha-2 country code.  
-  Pattern: `^[A-Z]{2}$`.
+- `legalJurisdiction` (string) (*mandatory*): jurisdiction under whose law the organization is formed, expressed as an ISO 3166-1 alpha-2 country code or as an ISO 3166-2 subdivision code (e.g., `US-CA`), whichever the [GLEIF Accepted Legal Jurisdictions Code List](https://www.gleif.org/en/about-lei/code-lists/gleif-accepted-legal-jurisdictions-code-list) gives for that jurisdiction. A territory that has its own ISO 3166-1 code is written with that code (`PR`, not `US-PR`).  
+  Pattern: `^[A-Z]{2}(-[A-Z0-9]{1,3})?$`.
 
-- `legalJurisdiction` (string) (*optional*): legal jurisdiction applicable to the organization when sub-national jurisdictions matter (e.g., `US-CA`).  
-  Pattern: `^[A-Z]{2}(-[A-Z0-9]{1,3})?$`, max length: 64 chars.
+- `entityCategory` (string) (*optional*): category of the organization. If omitted, `GENERAL` MUST be assumed.  
+  Allowed values:
+  - `GENERAL`: a legal entity of no other category.
+  - `BRANCH`: a branch of an organization, registered in another jurisdiction than that organization. `registrationAuthorityId` MUST NOT be `RA999999`: a branch is entered in a register.
+  - `FUND`: an investment fund.
+  - `SOLE_PROPRIETOR`: an individual acting in a business capacity.
+  - `RESIDENT_GOVERNMENT_ENTITY`: a body of a central, state or local government.
+  - `INTERNATIONAL_ORGANIZATION`: an organization created by an international agreement.
 
-- `organizationKind` (string) (*optional*): informational classification of the organization (free-text, non-normative), intended for display or filtering purposes.  
-  UTF8 charset, min length: 1 char, max length: 64 chars.
+- `entityLegalFormCode` (string) (*optional*): legal form of the organization, as a code of the [ISO 20275 Entity Legal Forms Code List](https://www.gleif.org/en/about-lei/code-lists/iso-20275-entity-legal-forms-code-list). The list has two reserved codes, valid in every jurisdiction: `8888` for a legal form that is not yet in the list, and `9999` for an organization that has no separate legal form.  
+  Pattern: `^[A-Z0-9]{4}$`.
 
-- `lei` (string) (*optional*): Legal Entity Identifier (LEI), if known and asserted by the issuer during onboarding.  
-  Pattern: `^[A-Z0-9]{20}$`.
+- `otherLegalForm` (string) (*conditional*): legal form of the organization as text. MUST be present when `entityLegalFormCode` is `8888` or `9999`, MUST NOT be present when `entityLegalFormCode` is any other code, and MAY be present when `entityLegalFormCode` is absent.  
+  UTF8 charset, min length: 1 char, max length: 500 chars, no leading, trailing or consecutive spaces.
+
+- `legalAddress` (object) (*mandatory*): address of the organization, as its registration authority records it. The object MUST contain no other attribute than the following:
+  - `firstAddressLine` (string) (*mandatory*): first line of the address.
+  - `addressNumber` (string) (*optional*): number of the building, when it is also given apart from the address lines.
+  - `addressNumberWithinBuilding` (string) (*optional*): number of the floor, suite or apartment within the building.
+  - `mailRouting` (string) (*optional*): routing line of the address (a "care of" address).
+  - `additionalAddressLine` (array of strings) (*optional*): one to three further lines of the address.
+  - `city` (string) (*mandatory*): name of the city.
+  - `region` (string) (*optional*): ISO 3166-2 subdivision code of the region. Pattern: `^[A-Z]{2}-[A-Z0-9]{1,3}$`.
+  - `country` (string) (*mandatory*): ISO 3166-1 alpha-2 country code. Pattern: `^[A-Z]{2}$`.
+  - `postalCode` (string) (*optional*): postal code.
+
+  Every string attribute of the object other than `region` and `country`: UTF8 charset, min length: 1 char, max length: 500 chars, no leading, trailing or consecutive spaces.
+
+- `lei` (string) (*optional*): Legal Entity Identifier (LEI, ISO 17442) of the organization, when it has one.  
+  Pattern: `^[0-9A-Z]{18}[0-9]{2}$`.
+
 - `onboardingSummaryDigestSri` (string) (*optional*): Subresource Integrity digest, encoded as <algorithm>-<base64-digest> (SRI format), of the **onboarding summary** compiled by the issuer: the document describing the information, proofs and decisions of the validation of the organization that led to this issuance. The counterpart, for a schema in `NO_ONBOARDING_PROCESS` holder mode, of the `onboarding_summary_digest` a validator records on a `HOLDER` `Accreditation` entry. The issuer MUST retain the summary for the period its ecosystem governance framework requires, MUST produce it to the ecosystem governance authority on request, MAY share it with the subject, and MUST NOT publish it. Whether accredited issuers MUST set this attribute is decided by the ecosystem governance framework.  
   Max length: 256 chars.
 
+**Organization key:**
+
+- The **organization key** of an Organization credential is the pair (`registrationAuthorityId`, `registrationAuthorityEntityId`), completed by `otherRegistrationAuthorityId` when `registrationAuthorityId` is `RA888888`. A credential that carries no `registrationAuthorityEntityId`, because the organization is entered in no register (`RA999999`) or because its register assigns no identifier, has no organization key.
+- Two Organization credentials that carry the same organization key identify the same organization, whatever their subjects and their other attributes. `legalJurisdiction`, `entityCategory`, `entityLegalFormCode` and `otherLegalForm` are not part of the key: a difference in one of them between two credentials of the same key is an inconsistency between these credentials, and does not make two organizations.
+- Two Organization credentials that have no organization key identify the same organization when they carry the same `lei`, or, when they carry none, when they have the same subject.
+- Unless the ecosystem governance framework defines otherwise, the issuer writes `registrationAuthorityEntityId` as the register writes it, and two values are compared as strings after Unicode NFC normalization: no other character is removed or folded, since what separates two identifiers differs from one register to another.
+- The ecosystem governance framework defines which register an issuer uses when an organization is entered in several registers of its jurisdiction. It also fixes the designation of each register that is not in the list, so that every issuer writes the same `otherRegistrationAuthorityId` for it: a designation written in two ways would make two organizations of one.
+
+**Issuance rules:**
+
+An issuer MUST verify, before it issues an Organization credential, that:
+
+- `registrationAuthorityId` is a code of the list. Except for a credential of category `BRANCH`, it designates a register of the `legalJurisdiction` of the organization.
+- for a credential of category `BRANCH`: the register is the one in which the branch is entered, in the jurisdiction where it operates, and `registrationAuthorityId` is not `RA999999`; `legalJurisdiction`, `entityLegalFormCode` and `otherLegalForm` are those of the organization the branch belongs to; `legalAddress` is the address of the branch in the jurisdiction where it operates.
+- `registrationAuthorityEntityId` is present whenever the register assigns an identifier to the organization, and identifies the organization itself, not one of its establishments.
+- `entityLegalFormCode`, when present, is a code the list gives for that jurisdiction, or one of the two reserved codes.
+- `lei`, when present, has valid check digits (ISO 7064 MOD 97-10), and its LEI record carries the same registration authority and the same identifier in it.
+
+When a later version of the list includes a register for which an issuer used `RA888888`, the issuer MUST use the code of the register in the credentials it issues from then on, and MUST re-issue with that code, without waiting for their expiry, the credentials that carry `RA888888` for that register: until then the same organization has two organization keys.
+
+An establishment of an organization, and a branch registered in the jurisdiction of the organization it belongs to, are not organizations: the services they operate present the Organization credential of the organization.
+
+A credential of category `BRANCH` identifies the registration of a branch in the jurisdiction where it operates. A branch is not a separate legal entity: the organization it belongs to answers for it. The credential does not identify that organization: its organization key is the registration of the branch, and it carries no reference to the head office, which may hold no Organization credential and be entered in no VPR.
+
+A subsidiary is a separate organization, with its own Organization credential. This specification defines no relation between Organization credentials.
+
 **Implementation notes (non-normative):**
 
-- `credentialSubject.id` (the DID) is the **sole authoritative identifier** for trust resolution within the Verifiable Trust system.
-- External identifiers such as `lei` and `registryId` are **informational references** and MUST NOT be treated as authoritative sources of truth unless supported by verifiable credentials issued under their respective governance frameworks (e.g., vLEI).
-- `countryCode` provides a baseline jurisdiction signal. When applicable law depends on sub-national jurisdiction, `legalJurisdiction` SHOULD be provided and takes precedence for legal interpretation (e.g., moderation, liability, compliance).
+- `credentialSubject.id` (the DID) is the **sole authoritative identifier** for trust resolution within the Verifiable Trust system. The organization key tells which legal entity stands behind a DID, and that several DIDs belong to the same one.
+- The attributes are statements of the issuer of the credential, an accredited issuer of the ECS ecosystem: a verifier relies on them to the extent it trusts that ecosystem. They are not statements of the registration authority or of GLEIF, and an `lei` is authoritative only through a credential issued under its own governance framework (e.g., vLEI).
+- Trusts, funds and international organizations are common cases of organizations entered in no register (`RA999999`). LEI records write the jurisdiction of an international organization as `UN` (the United Nations, its specialized agencies and affiliated organizations), `EU` (an organization established by a treaty signed by all the members of the European Union and no other country) or `XX` (every other case), and its legal form as the reserved code `9999` with the name of the founding treaty as text.
+- The LEI Common Data File format names these attributes `LegalName`, `RegistrationAuthorityID`, `OtherRegistrationAuthorityID`, `RegistrationAuthorityEntityID`, `LegalJurisdiction`, `EntityCategory`, `EntityLegalFormCode`, `OtherLegalForm`, `LegalAddress` and `LEI`.
 
-The resulting `json_schema` attribute will be the following Json Schema.
+The resulting `json_schema` attribute will be the following JSON Schema.
 
 - `$id`: `VPR_CHAIN_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its chain id and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
 
@@ -1390,10 +1460,11 @@ The resulting `json_schema` attribute will be the following Json Schema.
           "format": "uri",
           "maxLength": 2048
         },
-        "name": {
+        "legalName": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 512
+          "maxLength": 500,
+          "pattern": "^\\S+( \\S+)*$"
         },
         "logoUri": {
           "type": "string",
@@ -1404,41 +1475,116 @@ The resulting `json_schema` attribute will be the following Json Schema.
           "type": "string",
           "maxLength": 256
         },
-        "registryId": {
+        "registrationAuthorityId": {
+          "type": "string",
+          "pattern": "^RA[0-9]{6}$"
+        },
+        "otherRegistrationAuthorityId": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 256
+          "maxLength": 500,
+          "pattern": "^\\S+( \\S+)*$"
         },
-        "registryUri": {
-          "type": "string",
-          "format": "uri",
-          "maxLength": 4096
-        },
-        "address": {
+        "registrationAuthorityEntityId": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 1024
-        },
-        "countryCode": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 2,
-          "pattern": "^[A-Z]{2}$"
+          "maxLength": 500,
+          "pattern": "^\\S+( \\S+)*$"
         },
         "legalJurisdiction": {
           "type": "string",
-          "minLength": 1,
-          "maxLength": 64,
           "pattern": "^[A-Z]{2}(-[A-Z0-9]{1,3})?$"
         },
-        "organizationKind": {
+        "entityCategory": {
+          "type": "string",
+          "enum": [
+            "GENERAL",
+            "BRANCH",
+            "FUND",
+            "SOLE_PROPRIETOR",
+            "RESIDENT_GOVERNMENT_ENTITY",
+            "INTERNATIONAL_ORGANIZATION"
+          ]
+        },
+        "entityLegalFormCode": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{4}$"
+        },
+        "otherLegalForm": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 64
+          "maxLength": 500,
+          "pattern": "^\\S+( \\S+)*$"
+        },
+        "legalAddress": {
+          "type": "object",
+          "properties": {
+            "firstAddressLine": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "^\\S+( \\S+)*$"
+            },
+            "addressNumber": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "^\\S+( \\S+)*$"
+            },
+            "addressNumberWithinBuilding": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "^\\S+( \\S+)*$"
+            },
+            "mailRouting": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "^\\S+( \\S+)*$"
+            },
+            "additionalAddressLine": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "^\\S+( \\S+)*$"
+              }
+            },
+            "city": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "^\\S+( \\S+)*$"
+            },
+            "region": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}-[A-Z0-9]{1,3}$"
+            },
+            "country": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "postalCode": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "^\\S+( \\S+)*$"
+            }
+          },
+          "required": [
+            "firstAddressLine",
+            "city",
+            "country"
+          ],
+          "additionalProperties": false
         },
         "lei": {
           "type": "string",
-          "pattern": "^[A-Z0-9]{20}$"
+          "pattern": "^[0-9A-Z]{18}[0-9]{2}$"
         },
         "onboardingSummaryDigestSri": {
           "type": "string",
@@ -1447,19 +1593,116 @@ The resulting `json_schema` attribute will be the following Json Schema.
       },
       "required": [
         "id",
-        "name",
+        "legalName",
         "logoUri",
         "logoDigestSri",
-        "registryId",
-        "address",
-        "countryCode"
+        "registrationAuthorityId",
+        "legalJurisdiction",
+        "legalAddress"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "registrationAuthorityId": {
+                "const": "RA999999"
+              }
+            },
+            "required": [
+              "registrationAuthorityId"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "registrationAuthorityEntityId"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "registrationAuthorityId": {
+                "const": "RA888888"
+              }
+            },
+            "required": [
+              "registrationAuthorityId"
+            ]
+          },
+          "then": {
+            "required": [
+              "otherRegistrationAuthorityId"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "otherRegistrationAuthorityId"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "entityLegalFormCode"
+            ]
+          },
+          "then": {
+            "if": {
+              "properties": {
+                "entityLegalFormCode": {
+                  "enum": [
+                    "8888",
+                    "9999"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "otherLegalForm"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "otherLegalForm"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entityCategory": {
+                "const": "BRANCH"
+              }
+            },
+            "required": [
+              "entityCategory"
+            ]
+          },
+          "then": {
+            "properties": {
+              "registrationAuthorityId": {
+                "not": {
+                  "const": "RA999999"
+                }
+              }
+            }
+          }
+        }
       ]
     }
   }
 }
 ```
 
-#### [ECS-PERSONA] Persona Credential Json Schema
+#### [ECS-PERSONA] Persona Credential JSON Schema
 
 Used to identify Personas (human-controlled avatars) that operate Verifiable Services.
 
@@ -1503,7 +1746,7 @@ Credential subject object of schema MUST contain the following attributes:
 - The Persona DID (`credentialSubject.id`) remains the authoritative identifier for trust resolution within the Verifiable Trust system.
 - If `controllerJurisdiction` is present, it SHOULD take precedence over `controllerCountryCode` for legal interpretation purposes.
 
-The resulting `json_schema` attribute will be the following Json Schema.
+The resulting `json_schema` attribute will be the following JSON Schema.
 
 - `$id`: `VPR_CHAIN_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its chain id and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
 
@@ -1577,7 +1820,7 @@ The resulting `json_schema` attribute will be the following Json Schema.
 }
 ```
 
-#### [ECS-UA] User Agent Credential Json Schema
+#### [ECS-UA] User Agent Credential JSON Schema
 
 [Permanent link to schema](https://verana-labs.github.io/verifiable-trust-spec/schemas/v5/ua.json)
 
@@ -1596,7 +1839,7 @@ Credential subject object of schema MUST contain the following attributes:
 - A UserAgentCredential is issued per User Agent instance. The credential carries **no instance identifier**: consistent with the AnonCreds container ([VT-CRED-ANON]), holder binding relies on the holder's link secret, so no correlatable identifier is shared during issuance or presentation.
 - Only identity-critical information is included in this schema. Descriptive, legal, or branding metadata (name, logo, policies, etc.) are intentionally excluded to keep trust resolution minimal and deterministic.
 
-The resulting `json_schema` attribute will be the following Json Schema.
+The resulting `json_schema` attribute will be the following JSON Schema.
 
 - `$id`: `VPR_CHAIN_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its chain id and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
 
@@ -1630,7 +1873,7 @@ The resulting `json_schema` attribute will be the following Json Schema.
 }
 ```
 
-#### [ECS-BADGE] Badge Credential Json Schema
+#### [ECS-BADGE] Badge Credential JSON Schema
 
 Used to identify **humans** (natural persons), such as the employees or members of the organization that operates a Verifiable Service. A Badge is issued to a human holder by a [[ref: VS]]; the organization or persona standing behind the holder is obtained by trust-resolving the **issuer** DID of the credential (see [VS-REQ] and [TR]).
 
@@ -1678,7 +1921,7 @@ Badge attributes identify the holder and carry informative facts only. A verifie
 - **Contact attributes.** `email` and `phoneNumber` let a relying party match a Badge with the accounts of identity providers that key their users on an email address or a phone number. How the issuer establishes that the holder controls the address or the number is defined by the issuer's processes and the ecosystem's governance framework.
 - **Matching topology.** How a `biometricPattern` is matched against a live capture (which party runs the match, who holds decryption keys for the protected template) is defined by the ecosystem's governance framework and is out of scope of this specification.
 
-The resulting `json_schema` attribute will be the following Json Schema.
+The resulting `json_schema` attribute will be the following JSON Schema.
 
 - `$id`: `VPR_CHAIN_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its chain id and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
 
@@ -1764,7 +2007,7 @@ To be considered compliant:
 - CredentialSchema entries for [ECS-SERVICE] MUST set `issuer_onboarding_mode` to `OPEN`: a [[ref: VS]] that issues its own Service credential ([VS-REQ-3]) is held accountable through the Organization or Persona credential bound to it, so the accreditation gate of the ECS trust model is on the Organization and Persona schemas, whichever ECS ecosystem provides them, and a VS anchors its own Service credential under its [[ref: verifiable service entry]] without any `ISSUER` entry ([CIB-4]); a VS whose Service credential is issued by another VS ([VS-REQ-4]) needs none either.
 - CredentialSchema entries for [ECS-ORG], [ECS-PERSONA] and [ECS-UA] MUST NOT set `issuer_onboarding_mode` to `OPEN`: these schemas are the accreditation gate of the ECS trust model (an Organization or Persona credential is what makes a service accountable, a User Agent credential identifies a software product line), so their issuers hold `ISSUER` entries obtained through an onboarding process (`ECOSYSTEM_ONBOARDING_PROCESS` or `GRANTOR_ONBOARDING_PROCESS`, the ecosystem's choice).
 - CredentialSchema entries for [ECS-BADGE] MUST set `issuer_onboarding_mode` to `OPEN` and `holder_onboarding_mode` to `NO_ONBOARDING_PROCESS`: any [[ref: corporation]] whose service qualifies as a [[ref: VS]] per [VS-REQ] issues Badges to the humans it stands behind under its [[ref: verifiable service entry]], without any `ISSUER` entry (it MAY self-create one to declare the fees it charges): trust in a Badge derives from trust-resolving its issuer ([TR-5], [TR-6]), not from an onboarding gate, and holders require no `Accreditation` entry in the VPR.
-- CredentialSchema entries for [ECS-UA] MUST set `holder_onboarding_mode` to `NO_ONBOARDING_PROCESS`, `verifier_onboarding_mode` to `OPEN` and `presentation_validity_period` to 0 or null, and the `verification_fees` of every [ECS-UA] `Accreditation` entry MUST be 0: a User Agent instance holds no `Accreditation` entry, and a VUA that verifies another VUA's credential ([VUA-CONN-VUA]) has no [[ref: verifiable service entry]], so it can neither hold a VERIFIER entry nor send a `CredentialPresentation` transaction. No `CredentialPresentation` transaction is ever sent for a UserAgent presentation, no fee is ever collected on it, and a verifier MUST NOT ask that such a presentation be anchored.
+- CredentialSchema entries for [ECS-UA] MUST set `holder_onboarding_mode` to `NO_ONBOARDING_PROCESS`, `verifier_onboarding_mode` to `OPEN` and `presentation_validity_period` to 0 or null, and the `verification_fees` of every [ECS-UA] `Accreditation` entry MUST be 0: a User Agent instance holds no `Accreditation` entry, and a VUA that verifies another VUA's credential ([VUA-CONN-VUA]) has no [[ref: verifiable service entry]], so it can neither hold a VERIFIER entry nor send a `CredentialPresentation` transaction. No `CredentialPresentation` transaction is ever sent for a User Agent presentation, no fee is ever collected on it, and a verifier MUST NOT ask that such a presentation be anchored.
 - CredentialSchema entries MUST set the declaration attributes of [VT-DECL] as follows:
 
 | Schema | `subject_kind` | `presentation_mode` | `credential_format` | `presentation_validity_period` | `credential_anchoring` |
@@ -1783,11 +2026,11 @@ See [vpr spec](https://verana-labs.github.io/verifiable-trust-vpr-spec/#credenti
 
 ### [VT-ECS-JSON-SCHEMA-CRED-W3C] Essential Schema VTJSCs
 
-- VTJSC [VT-ECS-SERVICE-JSON-SCHEMA-CRED-W3C]: a [VT-JSON-SCHEMA-CRED-W3C] linked to a Json Schema of a CredentialSchema entry that conforms to [ECS-SERVICE].
-- VTJSC [VT-ECS-ORG-JSON-SCHEMA-CRED-W3C]: a [VT-JSON-SCHEMA-CRED-W3C] linked to a Json Schema of a CredentialSchema entry that conforms to [ECS-ORG].
-- VTJSC [VT-ECS-PERSONA-JSON-SCHEMA-CRED-W3C]: a [VT-JSON-SCHEMA-CRED-W3C] linked to a Json Schema of a CredentialSchema entry that conforms to [ECS-PERSONA].
-- VTJSC [VT-ECS-UA-JSON-SCHEMA-CRED-W3C]: a [VT-JSON-SCHEMA-CRED-W3C] linked to a Json Schema of a CredentialSchema entry that conforms to [ECS-UA].
-- VTJSC [VT-ECS-BADGE-JSON-SCHEMA-CRED-W3C]: a [VT-JSON-SCHEMA-CRED-W3C] linked to a Json Schema of a CredentialSchema entry that conforms to [ECS-BADGE].
+- VTJSC [VT-ECS-SERVICE-JSON-SCHEMA-CRED-W3C]: a [VT-JSON-SCHEMA-CRED-W3C] linked to a JSON Schema of a CredentialSchema entry that conforms to [ECS-SERVICE].
+- VTJSC [VT-ECS-ORG-JSON-SCHEMA-CRED-W3C]: a [VT-JSON-SCHEMA-CRED-W3C] linked to a JSON Schema of a CredentialSchema entry that conforms to [ECS-ORG].
+- VTJSC [VT-ECS-PERSONA-JSON-SCHEMA-CRED-W3C]: a [VT-JSON-SCHEMA-CRED-W3C] linked to a JSON Schema of a CredentialSchema entry that conforms to [ECS-PERSONA].
+- VTJSC [VT-ECS-UA-JSON-SCHEMA-CRED-W3C]: a [VT-JSON-SCHEMA-CRED-W3C] linked to a JSON Schema of a CredentialSchema entry that conforms to [ECS-UA].
+- VTJSC [VT-ECS-BADGE-JSON-SCHEMA-CRED-W3C]: a [VT-JSON-SCHEMA-CRED-W3C] linked to a JSON Schema of a CredentialSchema entry that conforms to [ECS-BADGE].
 
 ### [VT-ECS-CRED] Essential Schema Verifiable Trust Credentials
 
@@ -1833,7 +2076,7 @@ See [vpr spec](https://verana-labs.github.io/verifiable-trust-vpr-spec/#credenti
 
 ### [VT-ECS-ECOSYSTEM-DIDDOC] Ecosystem DID Document for declaring Essential Credential Schemas
 
-If an Ecosystem wishes to provide ECS trust resolution, it MUST present the VT Json Schema Credential of each ECS it provides ([ECS-EC]), as well as the corresponding VPR entry for verification. To do that, Ecosystem MUST define the following entry in its DID Document for each ECS it provides:
+If an Ecosystem wishes to provide ECS trust resolution, it MUST present the VT JSON Schema Credential of each ECS it provides ([ECS-EC]), as well as the corresponding VPR entry for verification. To do that, Ecosystem MUST define the following entry in its DID Document for each ECS it provides:
 
 - a "LinkedVerifiablePresentation" service entry with fragment name equal to `#vpr-schemas-service-vtjsc-vp`, that MUST point to a self-issued and presented [VT-ECS-SERVICE-JSON-SCHEMA-CRED-W3C].
 - a "LinkedVerifiablePresentation" service entry with fragment name equal to `#vpr-schemas-org-vtjsc-vp`, that MUST point to a self-issued and presented [VT-ECS-ORG-JSON-SCHEMA-CRED-W3C].
@@ -1884,7 +2127,7 @@ Example:
 
 - [VS-REQ-3] If the issuer of the Verifiable Trust Service Essential Credential referenced in [VS-REQ-2] is the same [[ref: DID]] as the [[ref: VS]] itself, the VS DID Document MUST also present **exactly one** Verifiable Trust Credential that conforms to **either** [VT-ECS-ORG-CRED-W3C] **or** [VT-ECS-PERSONA-CRED-W3C].
 
-- [VS-REQ-4] If the issuer of the Verifiable Trust Service Essential Credential referenced in [VS-REQ-2] is **not** the [[ref: DID]] of the [[ref: VS]], then the DID Document of the credential issuer MUST present **exactly one** Verifiable Trust Credential that conforms to **either** [VT-ECS-ORG-CRED-W3C] **or** [VT-ECS-PERSONA-CRED-W3C]. The issuer is the controller of the service: the issuer's [[ref: verifiable service entry]] and the VS's MUST be owned by the same corporation (`VerifiableService.corporation_id` in the VPR, both entries matched per [TR-10]), which a relying party checks through its indexer; a Service credential issued across corporations is not the service's.
+- [VS-REQ-4] If the issuer of the Verifiable Trust Service Essential Credential referenced in [VS-REQ-2] is **not** the [[ref: DID]] of the [[ref: VS]], then the DID Document of the credential issuer MUST present **exactly one** Verifiable Trust Credential that conforms to **either** [VT-ECS-ORG-CRED-W3C] **or** [VT-ECS-PERSONA-CRED-W3C]. The issuer is the [[ref: controller of the service]]: the issuer's [[ref: verifiable service entry]] and the VS's MUST be owned by the same corporation (`VerifiableService.corporation_id` in the VPR, both entries matched per [TR-10]), which a relying party checks through its indexer; a Service credential issued across corporations is not the service's.
 
 - [VS-REQ-5] A [[ref: VS]] DID Document MUST present as Linked Verifiable Presentations, as specified in [VT-CRED-W3C-LINKED-VP], the additional Verifiable Trust Credentials the VS holds of schemas declared `PUBLIC` ([VT-DECL-MODE-1]).
 
@@ -2077,7 +2320,7 @@ These requirements ensure that a Verifiable User Agent can cryptographically pro
 - [CIB-2] A [[ref: VS]] MUST NOT issue credentials that are not compliant with [VT-CRED].
 - [CIB-3] A [[ref: VS]] MUST NOT issue a credential if it cannot prove it is authorized by the Ecosystem controller of the schema.
 - [CIB-4] The authorization required by [CIB-3] MUST be effective when the credential is issued: for credentials of a schema whose `credential_anchoring` is `DIGEST` or `REVOCABLE_DIGEST` at the effective issuance time, which is the anchoring of the credential's digest ([TR-4], [TR-5]); for credentials of a `NO_DIGEST` schema at issuance, as checked by the holder ([CIT-3]). In particular, a [[ref: VS]] that issues its own Service credential ([VS-REQ-3]) anchors it under its own [[ref: verifiable service entry]] (the Service schema is `OPEN`): no `ISSUER` entry is needed, and the verifiable service entry MUST exist before the Service credential is anchored, since the issuance transaction is sent under it.
-- [CIB-5] A [[ref: VS]] that issues over OpenID4VCI ([VS-SVC-8]) MUST limit itself, in this version, to credentials for which no `CredentialIssuance` is required: schemas whose `credential_anchoring` is `NO_DIGEST`, with issuance fees of 0 along the issuer's branch and no Verifiable User Agent reward. The protocol carries no step in which the holder supplies an exchange identifier before issuance, nor one in which a User Agent presents its User Agent credential ([CIT-5], [VS-CONN-VUA]); a mapping of the issuance handshake onto it is deferred to a later version, as [PRB-5] defers the presentation side. Anchored or fee-bearing schemas issue over a trusted channel ([CIT-5]), except `SD_JWT` and `MDOC` schemas, which are `NO_DIGEST` with no issuance fees in this version ([VT-PROTO-6], [VT-DECL-ANCHOR-3]).
+- [CIB-5] A [[ref: VS]] that issues over OpenID4VCI ([VS-SVC-8]) MUST limit itself, in this version, to credentials for which no `CredentialIssuance` is required: schemas whose `credential_anchoring` is `NO_DIGEST`, with issuance fees of 0 along the issuer's branch and no Verifiable User Agent reward. The protocol carries no step in which the holder supplies an exchange identifier before issuance, nor one in which a User Agent presents its User Agent credential ([CIT-5], [VS-CONN-VUA]); a mapping of the issuance handshake onto it is deferred to a later version, as [PRB-5] defers the presentation side. Anchored or fee-bearing schemas issue over a trusted channel ([CIT-5]), except `MDOC` schemas, which are `NO_DIGEST` with no issuance fees in this version ([VT-CRED-MDOC-9]). A credential of a `SERVICE` schema is never issued over OpenID4VCI ([VT-CRED-SDJWT-10]).
 
 ### [PRB] Presentation Requested by
 
@@ -2107,7 +2350,7 @@ When a [[ref: VS]] VS-1 receives a connection request from a service Service-2 t
 
 ### [VS-CONN-VUA] Requirements for a VS to accept a connection from a VUA
 
-When a [[ref: VS]] connects with a User Agent, whichever party initiated the connection, it MUST request the presentation of a [VT-ECS-UA-CRED-ANON] credential before starting to provide the service, and verify the presented credential per [TR]: an AnonCreds credential of the User Agent schema, whose issuer MUST be currently authorized for that schema ([TR-5]: an `ISSUER` entry [[ref: in force]], a slash debt notwithstanding), presented under the configuration of [VT-ECS-JSON-SCHEMA-VPR-CONFIG] (`OPEN` verifier mode, zero fees, no `CredentialPresentation`, no anchoring), so that no `Accreditation` entry of the VS is involved. If no credential is presented or the presented credential does not verify, the [[ref: VS]] MUST NOT provide the service, unless the purpose of the service is the issuance of [VT-ECS-UA-CRED-ANON] credentials: a User Agent connects to its User Agent credential issuer precisely because it holds none yet, and that issuer applies its own checks instead. Nor does this requirement apply to the OpenID4VC protocol endpoints of [VS-SVC-8]: a [[ref: VS]] that issues over OpenID4VCI ([CIB-5]) or requests a presentation over OpenID4VP or the Digital Credentials API ([PRB-5]) acts at the one-way level of [VS-SVC], which carries no User Agent credential ([VS-REQ-8]), and therefore with no exchange record and no Verifiable User Agent reward.
+When a [[ref: VS]] connects with a User Agent, whichever party initiated the connection, it MUST request the presentation of a [VT-ECS-UA-CRED-ANON] credential before starting to provide the service, and verify the presented credential per [TR]: an AnonCreds credential of the User Agent schema, whose issuer MUST be currently authorized for that schema ([TR-5]: an `ISSUER` entry [[ref: recognized]], a slash debt notwithstanding), presented under the configuration of [VT-ECS-JSON-SCHEMA-VPR-CONFIG] (`OPEN` verifier mode, zero fees, no `CredentialPresentation`, no anchoring), so that no `Accreditation` entry of the VS is involved. If no credential is presented or the presented credential does not verify, the [[ref: VS]] MUST NOT provide the service, unless the purpose of the service is the issuance of [VT-ECS-UA-CRED-ANON] credentials: a User Agent connects to its User Agent credential issuer precisely because it holds none yet, and that issuer applies its own checks instead. Nor does this requirement apply to the OpenID4VC protocol endpoints of [VS-SVC-8]: a [[ref: VS]] that issues over OpenID4VCI ([CIB-5]) or requests a presentation over OpenID4VP or the Digital Credentials API ([PRB-5]) acts at the one-way level of [VS-SVC], which carries no User Agent credential ([VS-REQ-8]), and therefore with no exchange record and no Verifiable User Agent reward.
 
 Note: a rotation of the identifier of a User Agent vendor's service ([TR-10]) affects every User Agent credential it issued. Those credentials carry the former issuer DID and stop verifying when the transition window ends, and an AnonCreds credential definition is published under the issuer DID ([VT-CRED-ANON]), so their re-issuance needs a new credential definition. A vendor chooses a window long enough to re-issue to all its User Agent instances ([VT-PROTO-NOTIF-3]).
 
@@ -2134,9 +2377,9 @@ The exchanges this specification requires over a [[ref: trusted channel]] are de
 - [VT-PROTO-1] **Messages.** A message has a name and fields. Field types are abstract: a VTJSC identifier, a UUID, a DID, a boolean, a text, a digest, a transaction hash, and the format-specific offers, requests, credentials and presentations of each container. How a message is typed, encoded and carried is its binding's ([VT-BIND-1]). A party MUST ignore a field it does not know.
 - [VT-PROTO-2] **Correlation.** The messages of one exchange (a verification, an onboarding process and the issuance that may follow it, an issuance, or a presentation request and the presentations it leads to) are correlated to the first message of the exchange ([VT-CHAN-1]).
 - [VT-PROTO-3] **`exchange-recorded`.** The party that recorded an exchange (the issuer with a `CredentialIssuance` transaction, the verifier with a `CredentialPresentation` transaction) notifies its peer with `exchange-recorded`: `exchange_id` and `tx_hash`, the hash of the included transaction. The notification is a hint: the peer verifies the transaction through an indexer of its whitelist ([WL-VPR]), as [CIT-5] and [VT-PRES-VS-6] specify, whatever the message says.
-- [VT-PROTO-4] **Errors and declines.** A protocol error is reported with `error`: a `code`, an optional `comment` and, when the error concerns one credential of an exchange, its `exchange_id`. Codes: `malformed`, `out-of-order`, `unknown-exchange`, `mixed-request` ([VT-PRES-VS-3]), `no-longer-available` (a credential that ceased to be active after it was answered), `exchange-not-recorded` (no included transaction matches the exchange), `invalid-accreditation` (an `onboarding-request` naming an entry that is not pending under the validator, or whose service entry is not the peer's, [VT-PROTO-OP-1]), `invalid-schema` (an `issuance-request` for a schema the issuer does not issue), `invalid-claims` (claims that do not satisfy the schema). A decline is never an error: it is the absence of an item, or of the answer, and discloses nothing ([VT-PRES-VS-5]).
+- [VT-PROTO-4] **Errors and declines.** A protocol error is reported with `error`: a `code`, an optional `comment` and, when the error concerns one credential of an exchange, its `exchange_id`. Codes: `malformed`, `out-of-order`, `unknown-exchange`, `mixed-request` ([VT-PRES-VS-3]), `no-longer-available` (a credential that ceased to be presentable after it was answered), `exchange-not-recorded` (no included transaction matches the exchange), `invalid-accreditation` (an `onboarding-request` naming an entry that is not pending under the validator, or whose service entry is not the peer's, [VT-PROTO-OP-1]), `invalid-schema` (an `issuance-request` for a schema the issuer does not issue), `invalid-claims` (claims that do not satisfy the schema). A decline is never an error: it is the absence of an item, or of the answer, and discloses nothing ([VT-PRES-VS-5]).
 - [VT-PROTO-5] **Application protocols.** Services carried over a trusted channel ([VS-SVC-12]) and the delivery of endpoints and of the access material to consume them ([VS-SVC-7], [VS-SVC-11]) are left to application protocols, defined separately from this specification. An application protocol SHOULD be publicly published and SHOULD refer to this specification. Its messages are carried over the trusted channel once both parties are verified ([VT-PROTO-VERIF]), and what a [[ref: VS]] sends with it inherits the trust context of its DID ([VS-SVC-11]).
-- [VT-PROTO-6] **Containers.** In this version, the credentials issued and presented over a trusted channel are [VT-CRED-ANON] and [VT-CRED-W3C] VTCs. [VT-CRED-SDJWT] and [VT-CRED-MDOC] VTCs are issued over OpenID4VCI and presented over OpenID4VP or the Digital Credentials API only ([CIB-5], [PRB-5]), under `NO_DIGEST` schemas with no issuance fees ([VT-DECL-ANCHOR-3]).
+- [VT-PROTO-6] **Containers.** The credentials issued and presented over a trusted channel are [VT-CRED-ANON], [VT-CRED-W3C] and [VT-CRED-SDJWT] VTCs. [VT-CRED-SDJWT] VTCs of `PERSON` schemas are also issued over OpenID4VCI and presented over OpenID4VP or the Digital Credentials API, for the exchanges that need no exchange record ([CIB-5], [PRB-5]). In this version, [VT-CRED-MDOC] VTCs are issued over OpenID4VCI and presented over OpenID4VP or the Digital Credentials API only ([CIB-5], [PRB-5]), under `NO_DIGEST` schemas with no issuance fees ([VT-DECL-ANCHOR-3]).
 - [VT-PROTO-7] **Resumption.** An exchange MAY outlive a channel. A party MAY resume it over a new trusted channel with the same peer by its identifier: the `accreditation_id` of an onboarding process, the `exchange_id` of an issuance or a presentation. The same peer is, for a [[ref: VS]], the same [[ref: verifiable service entry]], whether the channel is established with its current identifier or, within its transition window, with the former one ([VT-PROTO-8]); for a [[ref: VUA]], the instance that began the exchange, authenticated by the same keys ([VT-CHAN-1]). The peer continues from the last state it reached, and the state of the VPR prevails where the two differ.
 - [VT-PROTO-8] **Current identifiers.** A party starts an exchange with a [[ref: VS]], and acts on the first message of an exchange from a VS, only when the DID the channel authenticated is the current identifier of the VS's [[ref: verifiable service entry]], read through an indexer of its whitelist ([WL-VPR]). A former identifier, within its transition window ([TR-10]), serves only to complete or resume an exchange begun before the rotation ([VT-CHAN-5], [VT-PROTO-7]), and only while no other entry holds it: an entry that registered the string since cannot act on the exchanges, the entries or the credentials of its former holder.
 
@@ -2237,8 +2480,8 @@ The issuance of a credential over a [[ref: trusted channel]], after [VT-PROTO-VE
 | Message | From | Fields |
 | --- | --- | --- |
 | `issuance-request` | holder | `vtjsc`; `exchange_id` (UUID chosen by the holder, [CIT-5]); optional `claims` and `proofs` supporting the request; optional `replaces`: the `exchange_id` of the issuance of a credential whose re-issuance the holder asks ([VT-PROTO-NOTIF-3]) |
-| `offer` | issuer | `vtjsc`; `issuer_did`; `exchange_required` (boolean: a `CredentialIssuance` will be recorded, the schema being anchored or issuance fees being due); the format-specific offer (an AnonCreds credential offer, or the W3C credential to be issued, without its proof); optional `replaces`: the `exchange_id` of the issuance of a credential this one replaces ([VT-PROTO-NOTIF-3]); optional `summary`: the onboarding summary of a `NO_ONBOARDING_PROCESS` holder ([VT-PROTO-OP-4]); optional `comment` |
-| `credential-request` | holder | `exchange_id` (UUID chosen by the holder, [CIT-5]); the format-specific request (an AnonCreds credential request, or the holder's acceptance of the W3C credential) |
+| `offer` | issuer | `vtjsc`; `issuer_did`; `exchange_required` (boolean: a `CredentialIssuance` will be recorded, the schema being anchored or issuance fees being due); the format-specific offer (an AnonCreds credential offer, the W3C credential to be issued, without its proof, or the `vct` and the claims of the SD-JWT VTC to be issued); optional `replaces`: the `exchange_id` of the issuance of a credential this one replaces ([VT-PROTO-NOTIF-3]); optional `summary`: the onboarding summary of a `NO_ONBOARDING_PROCESS` holder ([VT-PROTO-OP-4]); optional `comment` |
+| `credential-request` | holder | `exchange_id` (UUID chosen by the holder, [CIT-5]); the format-specific request (an AnonCreds credential request, the holder's acceptance of the W3C credential, or the key to bind in the SD-JWT VTC with the proof that the holder possesses it, [VT-PROTO-ISS-6]) |
 | `credential` | issuer | `exchange_id`; the credential |
 
 - [VT-PROTO-ISS-1] **Offer.** The issuer sends `offer` on its own initiative, at the end of an onboarding process for a `HOLDER` entry ([VT-PROTO-OP-5]), or in answer to the holder's `issuance-request`, after the information steps of [VT-PROTO-OP-2] when it needs them, or refuses the request with `error` `invalid-schema` or `invalid-claims`, or silently. It sends it once the holder is verified ([VT-PROTO-VERIF]) and, for a schema whose `holder_onboarding_mode` is `ISSUER_ONBOARDING_PROCESS`, once the holder holds an active `HOLDER` entry ([VT-DECL-HOLDER-1]).
@@ -2246,6 +2489,7 @@ The issuance of a credential over a [[ref: trusted channel]], after [VT-PROTO-VE
 - [VT-PROTO-ISS-3] **Record.** When the schema is anchored or issuance fees are due, the issuer records the `CredentialIssuance` under that `exchange_id`, anchoring the credential's digest under an anchored schema ([VT-DECL-ANCHOR-1]), and sends `exchange-recorded` ([VT-PROTO-3]) before `credential`; otherwise it sends `credential` directly.
 - [VT-PROTO-ISS-4] **Reception.** Before storing the credential, the holder applies [CIT-3], [CIT-4] and [CIT-5]. A credential that fails them is discarded, with `error` `exchange-not-recorded` when no included transaction matches the exchange.
 - [VT-PROTO-ISS-5] **Identifiers.** The issuer DID of the credential, and its subject DID when the holder is a [[ref: VS]], are the current identifiers of their [[ref: verifiable service entries]] when the issuer signs the credential ([VT-PROTO-8]), which the issuer reads through an indexer of its whitelist ([WL-VPR]). A rotation of either identifier between the `offer` and the signature voids the offer: the issuer sends a new `offer` under the current identifiers in the same exchange, with the same `exchange_id`, as long as no `CredentialIssuance` is recorded under it. The holder discards at reception ([VT-PROTO-ISS-4]) a credential that carries an identifier which was not current at its effective issuance time ([TR-4]) or, under a `NO_DIGEST` schema, when the holder receives it; under an anchored schema such a credential also fails [TR-10].
+- [VT-PROTO-ISS-6] **SD-JWT VTCs.** The `offer` gives the `vct` and the claims of the credential to be issued. The `credential-request` gives the public key that the issuer binds as `cnf`, with a proof that the holder possesses the private key: a signature made with that key, bound to the `exchange_id` and to the issuer DID. The issuer MUST verify the proof before it signs the credential. The `credential` carries the SD-JWT with all its disclosures and no Key Binding JWT, and the holder verifies at reception that `cnf` is the key it gave ([VT-PROTO-ISS-4]).
 
 With an exchange (an anchored or fee-bearing schema):
 
@@ -2295,14 +2539,14 @@ sequenceDiagram
 
 How a verifier (a [[ref: VS]], or a [[ref: VUA]] within [PRB-1]) obtains over a [[ref: trusted channel]] the presentation of credentials held by a [[ref: VS]], or by a [[ref: VUA]] for its own User Agent credential (`SERVICE` schemas declared `ON_REQUEST` or `ON_APPROVAL`, [VT-DECL]) or by the person using a [[ref: VUA]] (`PERSON` schemas, [VT-DECL-SUBJECT-2]); `PUBLIC` credentials are read from the holder's DID Document. Two phases: the verifier asks which credentials of the requested schemas the holder will present, and the holder answers, automatically (`ON_REQUEST`) or after the consent and selection of its controller or of the person (`ON_APPROVAL`, `PERSON`), disclosing nothing before that consent; then each credential answered is exchanged on its own, the verifier recording and paying the exchange when one is required, the holder presenting. No answer confirms a claim before the exchange is recorded: a verifier cannot obtain for free what it would pay a presentation for. OpenID4VP and the Digital Credentials API carry no such phases: a [[ref: VS]] requests over them, in this version, only presentations requiring no `CredentialPresentation` ([PRB-5]). Messages: [VT-PRES-VS-MSG].
 
-- [VT-PRES-VS-1] **Discovery.** The verifier identifies the holder by its DID, which it MAY find through a VPR indexer or trust graph, by attributes of the credentials the holder publishes (the registry identifier of an Organization credential, for example).
+- [VT-PRES-VS-1] **Discovery.** The verifier identifies the holder by its DID, which it MAY find through a VPR indexer or trust graph, by attributes of the credentials the holder publishes (the organization key of an Organization credential, [ECS-ORG], for example).
 - [VT-PRES-VS-2] **Connection.** A [[ref: trusted channel]] ([VT-CHAN]), after mutual verification: [VS-CONN-VS] between services, [VS-CONN-VUA] and [VUA-CONN-VS] between a service and a User Agent, [VUA-CONN-VUA] between User Agents.
 - [VT-PRES-VS-3] **Request.** The verifier lists the `CredentialSchema` entries it requests, each by its VTJSC, and MAY ask that the presentations be anchored ([VT-PRES-VS-9]). A request MUST NOT mix `ON_REQUEST` schemas with consent schemas (`ON_APPROVAL`, `PERSON`); a mixed request is refused as a whole with an `error` `mixed-request` ([VT-PROTO-4]). It carries no criteria on the credentials (no attribute values, no acceptable issuers): the holder side chooses what to present. It MAY carry a free-text purpose, shown to the controller or the person, that names no attribute and is never confirmed. A presentation carries one credential. The request MUST comply with [PRB]; the holder MUST verify the verifier per [PRT-3] for each requested schema before answering.
-- [VT-PRES-VS-4] **Answer.** Before any `CredentialPresentation` transaction or fee, without disclosing any claim: for `ON_REQUEST` schemas automatically, for `ON_APPROVAL` and `PERSON` schemas only after the consent of [VT-PRES-VS-5] and with the selected credentials only. Under `ON_REQUEST` the holder answers, per schema, its most recently received active credential and whether more remain, the next one only once the previous one was exchanged ([VT-PRES-VS-6]); the order is the time it received each credential, fixed at the first answer of the request, kept across a migration or restore, consistent for equal times, never disclosed; a credential that ceased to be active after it was answered is reported with `error` `no-longer-available` carrying its `exchange_id` ([VT-PROTO-4]), and the holder answers the next credential of the order on the verifier's `next`; a credential that ceased to be active before being answered is skipped. Active: accepted by the holder's own trust resolution at the time of the answer ([TR]): not expired, not revoked, `HOLDER` entry in force when the schema requires one ([TR-9]), issuer currently authorized under `NO_DIGEST` ([TR-5]). Per credential answered: an exchange identifier (`exchange_id`, a uuid) chosen by the holder, the issuer DID, whether the holder requires a `CredentialPresentation` and whether the presentation is anchored ([VT-DECL-RECORD-3], [VT-PRES-VS-9]). No reference is named: each party derives them from the DIDs through its indexer, as the VPR applies them ([Record Credential Presentation](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-ac-msg-16-record-credential-presentation)): the issuer reference is the `ISSUER` entry the credential's digest was anchored under while it exists, else an `ISSUER` entry of the issuer for the schema, validated and effective, any one when several, else the `vs_id` of its [[ref: verifiable service entry]] (refused by the VPR while an active entry exists, so that the issuer's branch is paid), the issuer DID matched per [TR-10]; the verifier reference is the verifier's active `VERIFIER` entry for the schema, any one when several, else its [[ref: verifiable service entry]] (`OPEN` or `CREDENTIAL`), none for a VUA verifier ([PRB-1]). The verifier trust-resolves the issuer before paying. A schema with no credential answered is declined ([VT-PRES-VS-5]): no `CredentialPresentation` transaction for it.
-- [VT-PRES-VS-5] **Consent and decline.** Under `ON_APPROVAL` the holder MUST obtain its controller's approval, under `PERSON` the person's consent in its [[ref: VUA]] ([VT-DECL-SUBJECT-2]), before disclosing anything, including whether it holds a credential of the schema; the controller or the person selects the credentials to present, informed by the purpose, or declines, possibly asynchronously. A decline discloses nothing: no credential is answered for the schema, or nothing at all, and a schema is answered the same way whether the holder declined, holds no active credential of it, or found the verifier not authorized for it ([PRT-3]). The verifier MUST NOT read a declined schema as not held, and SHOULD apply its own timeout to an unanswered request.
+- [VT-PRES-VS-4] **Answer.** Before any `CredentialPresentation` transaction or fee, without disclosing any claim: for `ON_REQUEST` schemas automatically, for `ON_APPROVAL` and `PERSON` schemas only after the consent of [VT-PRES-VS-5] and with the selected credentials only. Under `ON_REQUEST` the holder answers, per schema, its most recently received [[ref: presentable credential]] and whether more remain, the next one only once the previous one was exchanged ([VT-PRES-VS-6]); the order is the time it received each credential, fixed at the first answer of the request, kept across a migration or restore, consistent for equal times, never disclosed; a credential that ceased to be presentable after it was answered is reported with `error` `no-longer-available` carrying its `exchange_id` ([VT-PROTO-4]), and the holder answers the next credential of the order on the verifier's `next`; a credential that ceased to be presentable before being answered is skipped. Per credential answered: an exchange identifier (`exchange_id`, a uuid) chosen by the holder, the issuer DID, whether the holder requires a `CredentialPresentation` and whether the presentation is anchored ([VT-DECL-RECORD-3], [VT-PRES-VS-9]). No reference is named: each party derives them from the DIDs through its indexer, as the VPR applies them ([Record Credential Presentation](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-ac-msg-16-record-credential-presentation)): the issuer reference is the `ISSUER` entry the credential's digest was anchored under while it exists, else an `ISSUER` entry of the issuer for the schema, validated and effective, any one when several, else the `vs_id` of its [[ref: verifiable service entry]] (refused by the VPR while an active entry exists, so that the issuer's branch is paid), the issuer DID matched per [TR-10]; the verifier reference is the verifier's active `VERIFIER` entry for the schema, any one when several, else its [[ref: verifiable service entry]] (`OPEN` or `CREDENTIAL`), none for a VUA verifier ([PRB-1]). The verifier trust-resolves the issuer before paying. A schema with no credential answered is declined ([VT-PRES-VS-5]): no `CredentialPresentation` transaction for it.
+- [VT-PRES-VS-5] **Consent and decline.** Under `ON_APPROVAL` the holder MUST obtain the approval of its [[ref: service controller]], under `PERSON` the person's consent in its [[ref: VUA]] ([VT-DECL-SUBJECT-2]), before disclosing anything, including whether it holds a credential of the schema; the controller or the person selects the credentials to present, informed by the purpose, or declines, possibly asynchronously. A decline discloses nothing: no credential is answered for the schema, or nothing at all, and a schema is answered the same way whether the holder declined, holds no [[ref: presentable credential]] of it, or found the verifier not authorized for it ([PRT-3]). The verifier MUST NOT read a declined schema as not held, and SHOULD apply its own timeout to an unanswered request.
 - [VT-PRES-VS-6] **Record.** When [VT-DECL-RECORD] requires a `CredentialPresentation` or a presentation digest is anchored ([VT-PRES-VS-9]), the verifier sends the `CredentialPresentation` transaction under the identifier answered (for an anchored presentation, once it has received the digest, [VT-PRES-VS-9]), with the verifier reference as primary party, the schema and the issuer reference ([VT-PRES-VS-4]), then notifies the holder. The VPR stores no exchange: the transaction is the record, relayed by indexers. Before presenting, the holder MUST verify through an indexer of its whitelist ([WL-VPR]) that the transaction was included, signed for the verifier's [[ref: verifiable service entry]], carrying that identifier, the schema, an issuer reference of the credential's issuer for the schema, the `ISSUER` entry of its vendor as `vua_issuer_accreditation_id` when the holder is a User Agent ([VS-CONN-VUA]), and the presentation digest when the holder sent one ([VT-PRES-VS-9]). Each credential is exchanged under its own identifier; under `ON_REQUEST` the holder MUST NOT answer the next credential of a schema before this verification of the previous one or, when no exchange was required, before having presented it. A holder MAY refuse further requests from a verifier that repeatedly leaves exchanges unrecorded.
-- [VT-PRES-VS-7] **Presentation.** The holder presents the credential answered, over the trusted channel, in the schema's `credential_format`, disclosing only the claims the presentation request names where the container allows it ([VT-CRED-ANON]); a [VT-CRED-W3C] credential is presented whole. The presentation is a Verifiable Presentation proved by the holder (a key of its DID or, for an AnonCreds VTC, the zero-knowledge proof bound to the nonce) and bound to the exchange identifier, the challenge of the `presentation-request` ([VT-PRES-VS-MSG-2]), so that its digest differs from the credential's `digestJCS` and from any earlier presentation. The verifier verifies it per [TR].
-- [VT-PRES-VS-8] **Evidence.** Both parties SHOULD retain the exchange identifier, the transaction hash with its inclusion proof and the presentation for the period their governance frameworks require. When the `presentation_validity_period` in force at the effective presentation time is greater than 0, the presentation is evidence of a verification only until the block time of the transaction that carried its digest plus that period; afterwards the verifier MUST obtain a new presentation through a new `CredentialPresentation`. That end is stored nowhere: an indexer computes it from the event and the schema's update history, and the value a party read at the verification is its estimate, kept with its evidence. A W3C presentation MAY carry it (the `expires` of its Data Integrity proof), committed to by the anchored digest. Trust resolution never applies it.
+- [VT-PRES-VS-7] **Presentation.** The holder presents the credential answered, over the trusted channel, in the schema's `credential_format`, disclosing only the claims the presentation request names where the container allows it ([VT-CRED-ANON], [VT-CRED-SDJWT]); a [VT-CRED-W3C] credential is presented whole. The presentation is proved by the holder (for a W3C VTC, a Verifiable Presentation signed with a key of its DID; for an AnonCreds VTC, the zero-knowledge proof bound to the nonce; for an SD-JWT VTC, the Key Binding JWT signed with the key of `cnf`) and bound to the exchange identifier, the challenge of the `presentation-request` ([VT-PRES-VS-MSG-2]), so that its digest differs from the credential's digest and from any earlier presentation. The verifier verifies it per [TR]; for an SD-JWT VTC of a `SERVICE` schema that carries a `sub`, it MUST also verify that `sub` is the DID of the holder that the channel authenticated ([VT-CHAN-3]), matched per [TR-10].
+- [VT-PRES-VS-8] **Evidence.** Both parties SHOULD retain the exchange identifier, the transaction hash with its inclusion proof and the presentation for the period their governance frameworks require. When the `presentation_validity_period` in force at the effective presentation time is greater than 0, the presentation is evidence of a verification only until the block time of the transaction that carried its digest plus that period; afterwards the verifier MUST obtain a new presentation through a new `CredentialPresentation`. That end is stored nowhere: an indexer computes it from the event and the schema's update history, and the value a party read at the verification is its estimate, kept with its evidence. A W3C or SD-JWT presentation MAY carry it (the `expires` of its Data Integrity proof, the `exp` of its Key Binding JWT), committed to by the anchored digest. Trust resolution never applies it.
 - [VT-PRES-VS-9] **Presentation digest.** Anchoring the presentation is mandatory when the schema's `presentation_validity_period`, read from the VPR at the time of the verification ([VT-DECL-RECORD-3]), is greater than 0; otherwise the verifier MAY ask for it in its request. Either way a `CredentialPresentation` is implied even with fees of 0 ([VT-DECL-RECORD-1]): the transaction anchors the digest. The order is then: the holder's answer states that the presentation is anchored; the verifier sends its presentation request, before any transaction; the holder builds and proves the presentation, digests it as it will be transmitted (canonicalized with [JCS](https://www.rfc-editor.org/rfc/rfc8785) when it is a JSON document, its exact bytes otherwise, hashed with the schema's `digest_algorithm`) and sends the digest; the verifier records exactly that digest in the transaction ([VT-PRES-VS-6]); the holder sends the presentation it digested only after verifying that the transaction carries the digest. The block time of that transaction is the effective presentation time: the holder can prove to whom and when it presented, the verifier what it received, with no content on chain. Unless the schema requires it, anchoring is the verifier's decision: a verifier that asked for it MUST anchor (the holder presents only after checking the transaction), and a holder MUST NOT be required to anchor anything itself. A verifier that receives an answer stating an anchoring it did not ask for (the holder read a period greater than 0) MUST anchor the digest the holder sends or end the exchange, never obtain the presentation without anchoring it.
 
 ##### [VT-PRES-VS-MSG] Messages
@@ -2315,11 +2559,12 @@ The messages of [VT-PRES-VS-3] to [VT-PRES-VS-9], in addition to `exchange-recor
 | `answer` | holder | `credentials`: a list, each with `vtjsc`, `exchange_id` (UUID), `issuer_did` (DID), `exchange_required` (boolean), `anchored` (boolean: the presentation digest will be anchored, [VT-PRES-VS-9]) and `more` (boolean, `ON_REQUEST` only) ([VT-PRES-VS-4]) |
 | `presentation-digest` | holder | `exchange_id`; `presentation_digest`, the digest of the presentation built for the `presentation-request` of an anchored presentation ([VT-PRES-VS-9]) |
 | `next` | verifier | `vtjsc` (`ON_REQUEST` only): asks the next credential of that schema, answered with a new `answer` ([VT-PRES-VS-6]) |
-| `presentation-request` | verifier | `exchange_id`; what the verifier asks to be disclosed, in the schema's format: an AnonCreds proof request, or a DIF Presentation Exchange presentation definition |
-| `presentation` | holder | `exchange_id`; the presentation: an AnonCreds proof, or a Verifiable Presentation with its Presentation Exchange submission |
+| `presentation-request` | verifier | `exchange_id`; what the verifier asks to be disclosed, in the schema's format: an AnonCreds proof request, a DIF Presentation Exchange presentation definition for a W3C VTC, or a DCQL query for an SD-JWT VTC ([VT-PRES-VS-MSG-3]) |
+| `presentation` | holder | `exchange_id`; the presentation: an AnonCreds proof, a Verifiable Presentation with its Presentation Exchange submission, or an SD-JWT with the disclosures selected and its Key Binding JWT |
 
 - [VT-PRES-VS-MSG-1] **Decline.** A schema absent from the `answer`, an empty list, or no `answer` at all, is a decline ([VT-PRES-VS-5]).
-- [VT-PRES-VS-MSG-2] **Presentation.** The verifier sends one `presentation-request` per credential answered. Its challenge is the `exchange_id`: the `challenge` of a Presentation Exchange request; for an AnonCreds proof request, whose `nonce` is a decimal number of at most 80 bits, the decimal value of the first 80 bits of the SHA-256 digest of the `exchange_id`. For an anchored presentation, the verifier sends it right after the `answer`, the holder replies with `presentation-digest`, the verifier records the exchange with that digest and sends `exchange-recorded`, and the holder then sends exactly the `presentation` it digested ([VT-PRES-VS-9]). Otherwise, when an exchange is required, the verifier sends it after `exchange-recorded`, and the holder replies with the `presentation` of the credential answered under that identifier ([VT-PRES-VS-7]).
+- [VT-PRES-VS-MSG-2] **Presentation.** The verifier sends one `presentation-request` per credential answered. Its challenge is the `exchange_id`: the `challenge` of a Presentation Exchange request; for an AnonCreds proof request, whose `nonce` is a decimal number of at most 80 bits, the decimal value of the first 80 bits of the SHA-256 digest of the `exchange_id`; for a DCQL query, which carries no challenge, the `nonce` of the Key Binding JWT of the presentation ([VT-PRES-VS-MSG-3]). For an anchored presentation, the verifier sends it right after the `answer`, the holder replies with `presentation-digest`, the verifier records the exchange with that digest and sends `exchange-recorded`, and the holder then sends exactly the `presentation` it digested ([VT-PRES-VS-9]). Otherwise, when an exchange is required, the verifier sends it after `exchange-recorded`, and the holder replies with the `presentation` of the credential answered under that identifier ([VT-PRES-VS-7]).
+- [VT-PRES-VS-MSG-3] **SD-JWT VTCs.** The `presentation-request` of an SD-JWT VTC is a query of the Digital Credentials Query Language (DCQL) of [OpenID4VP](https://openid.net/specs/openid-4-verifiable-presentations-1_0.html), with one credential query: its `format` is `dc+sd-jwt`, its `meta.vct_values` holds the `vct` of the schema and nothing else ([VT-CRED-SDJWT-1]), and its `claims` name the claims to disclose. The `presentation` is the SD-JWT with the disclosures of those claims only, followed by its Key Binding JWT, whose `nonce` is the `exchange_id` and whose `aud` is the DID of the verifier when it is a [[ref: VS]], and otherwise the identifier that the binding gives a verifier without a resolvable DID ([PRB-1], [VT-BIND-1]).
 
 The following diagrams are non-normative.
 
@@ -2428,27 +2673,27 @@ A binding maps [VT-PROTO] onto one [[ref: trusted channel protocol]] of [VT-CHAN
   - For mdoc VTCs: the VTJSC is located via the `relatedJsonSchemaCredentialId` element of the `io.verana.vt` namespace of the document ([VT-CRED-MDOC-2]).
   - The VTJSC signature MUST be verified, and it MUST be confirmed that the VTJSC binds to a valid `CredentialSchema` entry in the VPR and is issued by the identifier (matched per [TR-10]) of the [[ref: verifiable service entry]] of the `Ecosystem` entry that controls that `CredentialSchema` entry (`ecosystem_id`), the Ecosystem DID; a VTJSC signed by any other DID is not the schema's.
 
-- [TR-4] For credentials of a schema whose `credential_anchoring` is `DIGEST` or `REVOCABLE_DIGEST` (W3C VTCs in this version, [VT-DECL-ANCHOR-3]), the **effective issuance time** MUST be determined by recomputing the credential's digest (`digestJCS` for a W3C VTC; the SD-JWT and mdoc digests are defined for a later version) and locating its anchoring, the issuance transaction that carried it, which indexers serve from its event. When several issuance transactions anchored the same digest under the issuer's verifiable service entry and schema, the earliest is the anchoring and the later ones are duplicates: an indexer returns every anchoring of a digest, earliest first, and marks the later ones as duplicates. The block time of that transaction is the effective issuance time. The anchoring MUST have been made under the [[ref: verifiable service entry]] of the credential's issuer with the credential's schema (`vs_id` and `schema_id`), the issuer holding for that schema an `ISSUER` entry effective at that time (the entry [TR-5] and [TR-9] refer to) or, for a schema whose `issuer_onboarding_mode` is `OPEN`, none. An anchoring made under another verifiable service entry (another corporation's, or another entry of the issuer's corporation) is not the issuer's and is disregarded, and a digest stored directly, outside any issuance transaction, anchors nothing: without an anchoring by the issuer the credential MUST be rejected. Under `REVOCABLE_DIGEST` ([VT-DECL-ANCHOR-4]), the `Digest` entry MUST exist at the evaluated time with `revoked` null or later than that time: an entry whose `revoked` is not null means that the credential is revoked as of that timestamp, and the credential MUST be rejected at any evaluated time at or after it; an entry that is gone means that the credential has expired (the entry is deleted at the expiry the issuer gave the issuance transaction), and the credential MUST be rejected whatever its own expiry says: an entry swept before the credential's expiry means that the issuer gave a shorter `credential_valid_until`, which the holder refuses at reception ([CIT-4]) and which otherwise ends the credential early. The reliance period of a presentation ([VT-PRES-VS-8]) bounds presentation receipts only and is never applied by trust resolution. This step does not apply to credentials of a `NO_DIGEST` schema: AnonCreds VTCs ([VT-CRED-ANON]), and SD-JWT and mdoc VTCs of such schemas ([VT-CRED-SDJWT], [VT-CRED-MDOC]).
+- [TR-4] For credentials of a schema whose `credential_anchoring` is `DIGEST` or `REVOCABLE_DIGEST` (W3C VTCs, and SD-JWT VTCs of such schemas, [VT-DECL-ANCHOR-3]), the **effective issuance time** MUST be determined by recomputing the credential's digest (`digestJCS` for a W3C VTC, the SD-JWT digest of [VT-CRED-SDJWT] for an SD-JWT VTC; the mdoc digest is defined for a later version) and locating its anchoring, the issuance transaction that carried it, which indexers serve from its event. When several issuance transactions anchored the same digest under the issuer's verifiable service entry and schema, the earliest is the anchoring and the later ones are duplicates: an indexer returns every anchoring of a digest, earliest first, and marks the later ones as duplicates. The block time of that transaction is the effective issuance time. The anchoring MUST have been made under the [[ref: verifiable service entry]] of the credential's issuer with the credential's schema (`vs_id` and `schema_id`), the issuer holding for that schema an `ISSUER` entry effective at that time (the entry [TR-5] and [TR-9] refer to) or, for a schema whose `issuer_onboarding_mode` is `OPEN`, none. An anchoring made under another verifiable service entry (another corporation's, or another entry of the issuer's corporation) is not the issuer's and is disregarded, and a digest stored directly, outside any issuance transaction, anchors nothing: without an anchoring by the issuer the credential MUST be rejected. Under `REVOCABLE_DIGEST` ([VT-DECL-ANCHOR-4]), the `Digest` entry MUST exist at the evaluated time with `revoked` null or later than that time: an entry whose `revoked` is not null means that the credential is revoked as of that timestamp, and the credential MUST be rejected at any evaluated time at or after it; an entry that is gone means that the credential has expired (the entry is deleted at the expiry the issuer gave the issuance transaction), and the credential MUST be rejected whatever its own expiry says: an entry swept before the credential's expiry means that the issuer gave a shorter `credential_valid_until`, which the holder refuses at reception ([CIT-4]) and which otherwise ends the credential early. The reliance period of a presentation ([VT-PRES-VS-8]) bounds presentation receipts only and is never applied by trust resolution. This step does not apply to credentials of a `NO_DIGEST` schema: AnonCreds VTCs ([VT-CRED-ANON]), and SD-JWT and mdoc VTCs of such schemas ([VT-CRED-SDJWT], [VT-CRED-MDOC]).
 
 - [TR-5] The issuer of every Verifiable Trust Credential encountered during trust resolution MUST be verified as authorized:
   - For credentials of a schema whose `credential_anchoring` is `DIGEST` or `REVOCABLE_DIGEST`: the issuer MUST have been authorized by the Ecosystem for the referenced VTJSC **at the effective issuance time** determined by [TR-4]: by an `ISSUER` entry effective at that time or, for a schema whose `issuer_onboarding_mode` is `OPEN`, by the anchoring itself, under its [[ref: verifiable service entry]], the only record such an issuer needs to leave (it MAY self-create an `ISSUER` entry to declare its fees, which the anchoring then references).
-  - For credentials of a `NO_DIGEST` schema (AnonCreds, SD-JWT and mdoc VTCs in this version): the issuer MUST be currently authorized by the Ecosystem for the referenced VTJSC: by an `ISSUER` entry [[ref: in force]] (within its effective window, neither its participation nor its corporation excluded, [TR-12]; a slash debt does not matter here: it bars the issuer from new acts, which the holder enforces at reception ([CIT-3]), and withdraws nothing from what it issued), or, for a schema whose `issuer_onboarding_mode` is `OPEN`, by resolving as a Verifiable Service ([TR-6]) while neither its participation for the schema nor its corporation is excluded ([TR-12]) (an `OPEN` schema places no other condition on its issuers; an ecosystem's lever over such an issuer is a slash of the deposit of its participation, created by its first paid exchange, which bars it until the debt is repaid and, when the ecosystem so decides, excludes it until the exclusion is lifted, and otherwise the trust resolution of the issuer itself, through its Organization or Persona credential). In both cases the issuer's corporation MUST have recorded its acceptance of the ecosystem's governance framework at the issuance time: the `EcosystemAcceptance` entry of the VPR, or its history served by the indexer from the acceptance events, MUST show the version in force at that time accepted, or a former version within the grace period of its activation (VPR [GF-CHECK-3]); the controller of the ecosystem accepts nothing. For an anchored schema the VPR enforces this on the issuance transaction; for a `NO_DIGEST` schema with no exchange transaction, trust resolution enforces it here. Issuer authorization at credential reception time is enforced by the holder's wallet as specified in [CIT].
+  - For credentials of a `NO_DIGEST` schema (AnonCreds VTCs, SD-JWT VTCs of such schemas, and mdoc VTCs): the issuer MUST be currently authorized by the Ecosystem for the referenced VTJSC: by an `ISSUER` entry [[ref: recognized]] (within its effective window, neither its participation nor its corporation excluded, [TR-12]; a slash debt does not matter here: it bars the issuer from new acts, which the holder enforces at reception ([CIT-3]), and withdraws nothing from what it issued), or, for a schema whose `issuer_onboarding_mode` is `OPEN`, by resolving as a Verifiable Service ([TR-6]) while neither its participation for the schema nor its corporation is excluded ([TR-12]) (an `OPEN` schema places no other condition on its issuers; an ecosystem's lever over such an issuer is a slash of the deposit of its participation, created by its first paid exchange, which bars it until the debt is repaid and, when the ecosystem so decides, excludes it until the exclusion is lifted, and otherwise the trust resolution of the issuer itself, through its Organization or Persona credential). In both cases the issuer's corporation MUST have recorded its acceptance of the ecosystem's governance framework at the issuance time: the `EcosystemAcceptance` entry of the VPR, or its history served by the indexer from the acceptance events, MUST show the version in force at that time accepted, or a former version within the grace period of its activation (VPR [GF-CHECK-3]); the controller of the ecosystem accepts nothing. For an anchored schema the VPR enforces this on the issuance transaction; for a `NO_DIGEST` schema with no exchange transaction, trust resolution enforces it here. Issuer authorization at credential reception time is enforced by the holder's wallet as specified in [CIT].
   - For credentials of an anchored schema, later expiry or revocation of the issuer's `Accreditation` entry, a slash of its participation or of its corporation that leaves a debt without exclusion, or the same for one of the validators above it in the `Accreditation` tree, does not by itself invalidate a credential issued while the issuer was authorized: a sanction or a structural change in the ecosystem is not a judgement on the credentials already issued, and the VPR keeps paying or withholding fees on its own rules. The mechanisms that withdraw trust from credentials already issued are the end or revocation of the holder's `HOLDER` entry or an exclusion of its participation or corporation ([TR-9]), the revocation of an individual credential's digest ([TR-4]), the end of the transition window of a rotated identifier the credential still carries ([TR-10]), an exclusion of the issuer's participation or corporation, set by a slash or directly, or of a validator above it ([TR-12]), and the issuer ceasing to resolve as a Verifiable Service ([TR-6]): an issuer that loses its own Service, Organization or Persona credential invalidates every credential it issued.
 
 - [TR-6] Every DID that appears as an issuer of a Verifiable Trust Credential during trust resolution (a VTJSC is a JSON Schema Credential, whose issuer is accepted under [TR-3] and [TR-7]) MUST itself be verified as a **Verifiable Service** conforming to [VS-REQ]. The credentials presented by that issuer's DID Document MUST themselves be verified by recursively applying [TR-1] through [TR-6] and [TR-9] through [TR-12].
 
-- [TR-7] The recursion defined in [TR-1] and [TR-6] terminates at the **Ecosystem DID**, which is the issuer of the VTJSC and the identifier of the Ecosystem itself. The Ecosystem DID is the trust root: it is accepted under [TR-3], not as a Verifiable Service, and, for the Essential Credential Schemas, only when it is listed in the resolver's [WL-ECS] whitelist for the VPR of [WL-VPR]; an essential credential whose ecosystem is not whitelisted fails the resolution.
+- [TR-7] The recursion defined in [TR-1] and [TR-6] terminates at the [[ref: Ecosystem DID]], which is the issuer of the VTJSC and the identifier of the [[ref: verifiable service entry]] of the Ecosystem that controls the schema ([TR-3]); the same DID MAY serve several Ecosystems of one corporation. The Ecosystem DID is the trust root: it is accepted under [TR-3], not as a Verifiable Service, and, for the Essential Credential Schemas, only when it is listed in the [WL-ECS] whitelist of the [[ref: resolver]] for the VPR of [WL-VPR]; an essential credential whose ecosystem is not whitelisted fails the resolution.
 
 - [TR-8] If any verification step in [TR-1] through [TR-7], [TR-9], [TR-10], [TR-11] or [TR-12] fails for any credential or DID encountered during trust resolution, the trust resolution MUST be considered failed, and the connection or credential MUST be rejected. A failure on an additional Linked VP ([VS-REQ-5]) on which the trust decision does not rely does not fail the resolution of the DID: that credential is disregarded.
 
-- [TR-9] For every Verifiable Trust Credential on which a trust decision relies, whose `CredentialSchema` sets `holder_onboarding_mode` to `ISSUER_ONBOARDING_PROCESS`, the credential subject (the DID identified by the credential's subject id or, for a container that carries no subject identifier, the DID of the service presenting it) MUST hold an `Accreditation` entry of role `HOLDER` for that schema that is [[ref: in force]] at the [[ref: evaluated time]] (the entry's own effective window, and neither its participation nor its corporation excluded, [TR-12]; a slash debt bars the holder from new acts but withdraws nothing from the credentials of the relationship; not a state inherited from its validator; a revoked or expired entry no longer exists), and whose validator is an `ISSUER` entry of the credential's issuer. For a credential of an anchored schema that `HOLDER` entry MUST also have been effective at the credential's effective issuance time ([TR-4]), and its validator MUST be the `ISSUER` entry the credential was anchored under ([VT-CRED-W3C], Verifying the issuance time, step 4). The `effective_until` of the `HOLDER` entry bounds the trust in the credential, whatever the credential's own `validUntil`. A credential an issuer issues to its own DID under such a schema is not exempt: its subject holds both the `ISSUER` and the `HOLDER` entry. The essential schemas are `NO_ONBOARDING_PROCESS` ([VT-ECS-JSON-SCHEMA-VPR-CONFIG]), so a self-issued Service credential ([VS-REQ-3]) is outside this rule. The state of an `Accreditation` entry at a past time, including an entry since expired, revoked or deleted, is reconstructed by an indexer of the whitelist ([WL-VPR]) from the VPR's events; the VPR itself keeps only current entries.
+- [TR-9] For every Verifiable Trust Credential on which a trust decision relies, whose `CredentialSchema` sets `holder_onboarding_mode` to `ISSUER_ONBOARDING_PROCESS`, the credential subject (the DID identified by the credential's subject id or, for a container that carries no subject identifier, the DID of the service presenting it) MUST hold an `Accreditation` entry of role `HOLDER` for that schema that is [[ref: recognized]] at the [[ref: evaluated time]] (the entry's own effective window, and neither its participation nor its corporation excluded, [TR-12]; a slash debt bars the holder from new acts but withdraws nothing from the credentials of the relationship; not a state inherited from its validator; a revoked or expired entry no longer exists), and whose validator is an `ISSUER` entry of the credential's issuer. For a credential of an anchored schema that `HOLDER` entry MUST also have been effective at the credential's effective issuance time ([TR-4]), and its validator MUST be the `ISSUER` entry the credential was anchored under ([VT-CRED-W3C], Verifying the issuance time, step 4). The `effective_until` of the `HOLDER` entry bounds the trust in the credential, whatever the credential's own `validUntil`. A credential an issuer issues to its own DID under such a schema is not exempt: its subject holds both the `ISSUER` and the `HOLDER` entry. The essential schemas are `NO_ONBOARDING_PROCESS` ([VT-ECS-JSON-SCHEMA-VPR-CONFIG]), so a self-issued Service credential ([VS-REQ-3]) is outside this rule. The state of an `Accreditation` entry at a past time, including an entry since expired, revoked or deleted, is reconstructed by an indexer of the whitelist ([WL-VPR]) from the VPR's events; the VPR itself keeps only current entries.
 - [TR-10] **Identifier continuity.** A DID carried by a credential, as issuer or as subject, or by an `Accreditation`, `Ecosystem` or `Corporation` entry through its [[ref: verifiable service entry]], is matched against the entry's identifier history. The VPR stores only the current identifier of an entry; trust resolution derives the history from the VPR's registration and rotation events, each rotation giving the former identifier and the end of its transition window. The DID matches the entry when it is the entry's current identifier, acquired at or before the credential's effective issuance time where the credential has one, or when it is a former identifier of the entry whose effective window contains the credential's effective issuance time ([TR-4]) and whose transition window contains the evaluated time. For a credential of a `NO_DIGEST` schema, which has no effective issuance time, a former identifier matches while its transition window contains the evaluated time. A string rotated away MAY be registered or rotated to by another entry before the window closes: it then matches the former holder under the rules above, and the new holder only for credentials whose effective issuance time is at or after the time the new holder acquired it; a `NO_DIGEST` credential carrying it matches the new holder only once the window has closed. Outside these cases a former identifier matches nothing: credentials that carry it are re-issued under the current identifier during the transition window, and the former DID Document SHOULD remain resolvable until the window closes so that proofs made with its keys still verify. A rotation ([Rotate Verifiable Identifier](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-vs-msg-3-rotate-verifiable-identifier)) changes no `Accreditation` entry: accreditations, fee terms and holder relationships continue under the new identifier. An ecosystem that moves to another service entry ([Update Ecosystem](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-es-msg-2-update-ecosystem)) is treated as a rotation of its identifier: the event gives the former entry, whose identifier at that block is the rotated one, and a transition window, during which a VTJSC issued under the former identifier still matches the ecosystem ([TR-3]) and the ecosystem re-issues its VTJSCs under the new one.
 - [TR-11] **Declared status endpoints.** For a credential that carries a status reference, whatever the schema's `credential_anchoring` (the `status` claim of an SD-JWT VTC, the `status` element of the MSO of an mdoc VTC), the relying party MUST check that the reference is under a `CredentialStatusList` base declared in the current DID Document of the issuer DID (matched per [TR-10]), fetch the status artifact, verify that it is signed by a key of the issuer DID per [VS-SVC-9], and evaluate the status. For an AnonCreds VTC whose revocation registry is served by the issuer, the registry identifier MUST resolve as the AnonCreds method of the issuer's DID method defines (the did:web AnonCreds method, did:webvh attested resources, a ledger), and the objects' `issuerId` MUST be the issuer DID (matched per [TR-10]); the non-revocation proof is then evaluated against the status list so obtained. A reference under no declared base, an artifact that cannot be fetched or that is signed by another key, or a status that is not valid, MUST fail the credential. A credential of a `NO_DIGEST` schema that carries no status reference is evaluated without one; whether the ecosystem allows irrevocable credentials is a matter for its governance framework. Credentials of schemas whose `credential_anchoring` is `REVOCABLE_DIGEST` are evaluated here like any other when they carry a status reference (a suspension expressed there fails the credential while it lasts), the `Digest` entry prevailing once revoked ([TR-4]).
-- [TR-12] **Exclusions.** A slash withdraws trust from the past only when the slashing governance excludes. While the deposit of a [[ref: participation]] is excluded (`ParticipationTrustDeposit.excluded`, set by an ecosystem slash or by Set Participation Exclusion) or the trust deposit of a corporation is (`TrustDeposit.excluded`, set by a network slash or by Set Corporation Exclusion), every credential issued and every `Accreditation` entry validated by that participation, or by any service of that corporation, resolves as untrusted, whenever it was issued or validated, and the entries below an excluded validator in the `Accreditation` tree are untrusted with it. The VPR deletes the entries of an ecosystem-slashed participation but cannot cascade to the entries it validated: resolvers apply this rule from the two flags, and the ecosystem revokes or slashes the subtree as its governance framework provides. A slash debt alone (`unrepaid_slash` greater than 0 on either entry) bars the party from acting (issuing, verifying, being issued to: enforced by its counterparties, [CIT-3] and [PRT-3] at reception and [VT-DECL-HOLDER-1] by the issuer, and by the VPR at every exchange) but withdraws nothing from what it issued or validated, nor from the credentials of a `HOLDER` relationship ([TR-9]): an entry under a debt is not active in the VPR sense, yet stays [[ref: in force]] for trust resolution. Lifting the exclusion ([Set Participation Exclusion](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-ac-msg-13-set-participation-exclusion) by the ecosystem, [Set Corporation Exclusion](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-td-msg-8-set-corporation-exclusion) by network governance) clears the flag, and trust resolution follows the current state.
+- [TR-12] **Exclusions.** A slash withdraws trust from the past only when the slashing governance excludes. While the deposit of a [[ref: participation]] is excluded (`ParticipationTrustDeposit.excluded`, set by an ecosystem slash or by Set Participation Exclusion) or the trust deposit of a corporation is (`TrustDeposit.excluded`, set by a network slash or by Set Corporation Exclusion), every credential issued and every `Accreditation` entry validated by that participation, or by any service of that corporation, resolves as untrusted, whenever it was issued or validated, and the entries below an excluded validator in the `Accreditation` tree are untrusted with it. The VPR deletes the entries of an ecosystem-slashed participation but cannot cascade to the entries it validated: resolvers apply this rule from the two flags, and the ecosystem revokes or slashes the subtree as its governance framework provides. A slash debt alone (`unrepaid_slash` greater than 0 on either entry) bars the party from acting (issuing, verifying, being issued to: enforced by its counterparties, [CIT-3] and [PRT-3] at reception and [VT-DECL-HOLDER-1] by the issuer, and by the VPR at every exchange) but withdraws nothing from what it issued or validated, nor from the credentials of a `HOLDER` relationship ([TR-9]): an entry under a debt is not active in the VPR sense, yet stays [[ref: recognized]] for trust resolution. Lifting the exclusion ([Set Participation Exclusion](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-ac-msg-13-set-participation-exclusion) by the ecosystem, [Set Corporation Exclusion](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-td-msg-8-set-corporation-exclusion) by network governance) clears the flag, and trust resolution follows the current state.
 
 ### [WL] ECS Ecosystem whitelists and vpr: scheme resolution
 
-- [WL-VPR] Compliant [[ref: VSs]] and [[ref: VUAs]] MUST maintain a list of VPRs and how to access them: the indexer endpoints used for trust resolution and the RPC endpoints of the nodes used for transactions. As VPRs are decentralized, this gives the option to the VUA vendor or VS provider to run its own node and indexer and use their endpoints. An identifier of the form `vpr:<network>:<chain id>:...` (a schema reference, [VT-CRED-MDOC-3]) resolves through the whitelist entry whose `scheme` is its prefix `vpr:<network>:<chain id>`, with that entry's indexer; with no such entry it is unresolvable and the verification fails. An indexer serves an exchange record by its `exchange_id` from the event of the transaction ([VT-PRES-VS-6], [CIT-5]); its interface is specified with the indexer.
+- [WL-VPR] Compliant [[ref: VSs]] and [[ref: VUAs]] MUST maintain a list of VPRs and how to access them: the [[ref: indexer]] endpoints used for trust resolution and the RPC endpoints of the nodes used for transactions. As VPRs are decentralized, this gives the option to the VUA vendor or VS provider to run its own node and indexer and use their endpoints. An identifier of the form `vpr:<network>:<chain id>:...` (a schema reference, [VT-CRED-MDOC-3]) resolves through the whitelist entry whose `scheme` is its prefix `vpr:<network>:<chain id>`, with that entry's indexer; with no such entry it is unresolvable and the verification fails. An indexer serves an exchange record by its `exchange_id` from the event of the transaction ([VT-PRES-VS-6], [CIT-5]); its interface is defined by the Indexer specification ([[ref: indexer]]).
 
 **Example:**
 
@@ -2488,7 +2733,7 @@ A binding maps [VT-PROTO] onto one [[ref: trusted channel protocol]] of [VT-CHAN
 }
 ```
 
-- [WL-ECS]: Compliant [[ref: VSs]] and [[ref: VUAs]] MUST maintain a list of DIDs of Ecosystems they trust for providing essential credential schemas. Since an ECS Ecosystem may provide only some of them ([ECS-EC]), the list SHOULD cover the five essential credential schemas, [ECS-SERVICE], [ECS-ORG], [ECS-PERSONA], [ECS-UA] and [ECS-BADGE], each provided by at least one listed Ecosystem: an essential credential whose schema no listed Ecosystem provides fails the resolution ([TR-7]), so a list without the Service schema, or without both the Organization and Persona schemas, resolves no [[ref: VS]] ([VS-REQ-2] to [VS-REQ-4]), and a list without the User Agent schema admits no User Agent ([VS-CONN-VUA], [VUA-CONN-VUA]).
+- [WL-ECS]: Compliant [[ref: VSs]] and [[ref: VUAs]] MUST maintain a list of DIDs of Ecosystems they trust for providing essential credential schemas. A listed DID stands for every Ecosystem it is the [[ref: Ecosystem DID]] of: all of them are controlled by the same corporation, and the list cannot accept one and refuse another. Since an ECS Ecosystem may provide only some of them ([ECS-EC]), the list SHOULD cover the five essential credential schemas, [ECS-SERVICE], [ECS-ORG], [ECS-PERSONA], [ECS-UA] and [ECS-BADGE], each provided by at least one listed Ecosystem: an essential credential whose schema no listed Ecosystem provides fails the resolution ([TR-7]), so a list without the Service schema, or without both the Organization and Persona schemas, resolves no [[ref: VS]] ([VS-REQ-2] to [VS-REQ-4]), and a list without the User Agent schema admits no User Agent ([VS-CONN-VUA], [VUA-CONN-VUA]).
 
 Example:
 
@@ -2521,7 +2766,7 @@ Such services typically ingest and index:
 - VPR entries (Ecosystems, Credential Schemas, Accreditations, ...)
 - Ecosystem DID Documents
 - Linked Verifiable Presentations published in DID Documents
-- Verifiable Trust Credentials and Verifiable Trust Json Schema Credentials
+- Verifiable Trust Credentials and Verifiable Trust JSON Schema Credentials
 - On-chain digest anchoring data (credentials of anchored schemas)
 
 Using this indexed data, a relying party (or a wallet acting on its behalf) can answer higher-level trust questions such as the following.
@@ -2682,7 +2927,7 @@ This example shows the symmetric flow for revoking a previously issued credentia
 
 1. **Issuer revokes on-chain.** The issuer's corporation submits `RevokeAccreditation` (`MOD-AC-MSG-9`), through a delegate (not a message a VS account may sign, VPR [AUTHZ-CHECK-3](https://verana-labs.github.io/verifiable-trust-vpr-spec/#authz-check-3-vs-account-authorization-checks)), against `holder_accreditation`. On confirmation, the entry is deleted and its revocation recorded by the transaction's event, which withdraws trust from every credential issued under that entry ([TR-9]); to revoke a single credential while keeping the relationship, the issuer revokes its digest instead ([TR-4]).
 
-2. **Resolver auto-re-resolves.** The [[ref: VPR]] resolver pipeline treats `RevokeAccreditation` as an implicit re-resolution signal for the holder DID and re-runs trust resolution. With `holder_accreditation` deleted, the credential it backed is no longer covered by a `HOLDER` entry in force ([TR-9]), so trust resolution against the holder DID's currently-published linked-vp fails for that credential. The resolver then marks the holder DID untrusted for every decision that relies on that credential. A Linked VP on which a decision does not rely is disregarded ([TR-8]), so the DID keeps, for decisions relying on its other credentials, the trust those credentials establish.
+2. **Resolver auto-re-resolves.** The [[ref: VPR]] resolver pipeline treats `RevokeAccreditation` as an implicit re-resolution signal for the holder DID and re-runs trust resolution. With `holder_accreditation` deleted, the credential it backed is no longer covered by a [[ref: recognized]] `HOLDER` entry ([TR-9]), so trust resolution against the holder DID's currently-published linked-vp fails for that credential. The resolver then marks the holder DID untrusted for every decision that relies on that credential. A Linked VP on which a decision does not rely is disregarded ([TR-8]), so the DID keeps, for decisions relying on its other credentials, the trust those credentials establish.
 
 3. **Issuer notifies the holder over DIDComm.** The issuer VS sends a `credential-state` message (`revoked`, [VT-PROTO-NOTIF-1]) to the holder VS over the existing DIDComm session, informing it that the credential has been revoked. The holder VS reacts in user-land (display the revocation, request a new credential, stop offering the affected service, etc.).
 
