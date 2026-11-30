@@ -1216,7 +1216,7 @@ To verify that a `CredentialSchema` entry in a VPR is an Essential Credential Sc
 | Schema | Digest |
 |---|---|
 | ServiceCredential | `sha384-0v+BAFGpnBX/RVqH9dUlMglxMrD4AKy4qUtb1lMN4iW9I2gO7XjcUfmGOf0oInP3` |
-| OrganizationCredential | `sha384-QavjwIoCcKbT3Nsc9M/O6v/wfZAVspyhAALWAYt5aGjEMmF9Ieox47ygGTXtz0Rs` |
+| OrganizationCredential | `sha384-X0PoE9/BRkx7Tphbn63kS80DczMXqva1y/5RdeeWRoS+SszrtcZXmXlRBNTxrFNF` |
 | PersonaCredential | `sha384-upB036Jcqw2Z50NlVK7XqwjjnH7G+R53ilCdmhKv4YdA5ZBy6wygjBwkj4v/2ZV+` |
 | UserAgentCredential | `sha384-rIWkh3zBD1Ak7CNGpAwZ/ONSmf+ywOYSF3H60ULc9/a1ZYKv6EqiQMJ2dm8dOfjm` |
 | BadgeCredential | `sha384-PL0E06WW9ZsJUZh5BJDeJFUY6qSGyl9wG047XiAFGrxxSHorE2e+c7qyrNzbRqce` |
@@ -1370,6 +1370,13 @@ Credential subject object of schema MUST contain the following attributes:
 - `registrationAuthorityEntityId` (string) (*conditional*): identifier of the organization in that register, written as the register writes it. MUST be present when the register assigns an identifier to the organization. MUST NOT be present when `registrationAuthorityId` is `RA999999`, nor when the register assigns none.  
   UTF8 charset, min length: 1 char, max length: 500 chars, no leading, trailing or consecutive spaces.
 
+- `otherRegistrations` (array of objects) (*optional*): other registrations of the organization: an identifier that the register of `registrationAuthorityId` gives to the organization besides `registrationAuthorityEntityId`, or the identifier of the organization in another register. MUST NOT be present when `registrationAuthorityId` is `RA999999`. One to ten objects, all different. Each object MUST contain no other attribute than the following:
+  - `registrationAuthorityId` (string) (*mandatory*): code of the register, as for the attribute of the same name above. MUST NOT be `RA999999`.
+  - `otherRegistrationAuthorityId` (string) (*conditional*): designation of the register when it is not in the list. MUST be present when `registrationAuthorityId` is `RA888888`, and MUST NOT be present otherwise.
+  - `registrationAuthorityEntityId` (string) (*mandatory*): identifier of the organization in that register, written as the register writes it.
+
+  The strings of an object have the formats of the attributes of the same names above.
+
 - `legalJurisdiction` (string) (*mandatory*): jurisdiction under whose law the organization is formed, expressed as an ISO 3166-1 alpha-2 country code or as an ISO 3166-2 subdivision code (e.g., `US-CA`), whichever the [GLEIF Accepted Legal Jurisdictions Code List](https://www.gleif.org/en/about-lei/code-lists/gleif-accepted-legal-jurisdictions-code-list) gives for that jurisdiction. A territory that has its own ISO 3166-1 code is written with that code (`PR`, not `US-PR`).  
   Pattern: `^[A-Z]{2}(-[A-Z0-9]{1,3})?$`.
 
@@ -1410,10 +1417,11 @@ Credential subject object of schema MUST contain the following attributes:
 **Organization key:**
 
 - The **organization key** of an Organization credential is the pair (`registrationAuthorityId`, `registrationAuthorityEntityId`), completed by `otherRegistrationAuthorityId` when `registrationAuthorityId` is `RA888888`. A credential that carries no `registrationAuthorityEntityId`, because the organization is entered in no register (`RA999999`) or because its register assigns no identifier, has no organization key.
-- Two Organization credentials that carry the same organization key identify the same organization, whatever their subjects and their other attributes. `legalJurisdiction`, `entityCategory`, `entityLegalFormCode` and `otherLegalForm` are not part of the key: a difference in one of them between two credentials of the same key is an inconsistency between these credentials, and does not make two organizations.
+- Two Organization credentials that carry the same organization key identify the same organization, whatever their subjects and their other attributes. `legalJurisdiction`, `entityCategory`, `entityLegalFormCode`, `otherLegalForm` and `otherRegistrations` are not part of the key: a difference in one of them between two credentials of the same key is an inconsistency between these credentials, and does not make two organizations.
 - Two Organization credentials that have no organization key identify the same organization when they carry the same `lei`, or, when they carry none, when they have the same subject.
-- Unless the ecosystem governance framework defines otherwise, the issuer writes `registrationAuthorityEntityId` as the register writes it, and two values are compared as strings after Unicode NFC normalization: no other character is removed or folded, since what separates two identifiers differs from one register to another.
-- The ecosystem governance framework defines which register an issuer uses when an organization is entered in several registers of its jurisdiction. It also fixes the designation of each register that is not in the list, so that every issuer writes the same `otherRegistrationAuthorityId` for it: a designation written in two ways would make two organizations of one.
+- The registrations of `otherRegistrations` inform a verifier and help it find an organization ([VT-PRES-VS-1]). They do not identify it: two credentials are never held to identify the same organization, or two organizations, because of them.
+- Unless the ecosystem governance framework defines otherwise, the issuer writes `registrationAuthorityEntityId`, in the key and in `otherRegistrations`, as the register writes it, and two values are compared as strings after Unicode NFC normalization: no other character is removed or folded, since what separates two identifiers differs from one register to another.
+- The ecosystem governance framework defines which register an issuer uses when an organization is entered in several registers of its jurisdiction, and which identifier forms the key when a register gives an organization several. It also fixes the designation of each register that is not in the list, so that every issuer writes the same `otherRegistrationAuthorityId` for it: a designation written in two ways would make two organizations of one.
 
 **Issuance rules:**
 
@@ -1422,6 +1430,7 @@ An issuer MUST verify, before it issues an Organization credential, that:
 - `registrationAuthorityId` is a code of the list. Except for a credential of category `BRANCH`, it designates a register of the `legalJurisdiction` of the organization.
 - for a credential of category `BRANCH`: the register is the one in which the branch is entered, in the jurisdiction where it operates, and `registrationAuthorityId` is not `RA999999`; `legalJurisdiction`, `entityLegalFormCode` and `otherLegalForm` are those of the organization the branch belongs to; `legalAddress` is the address of the branch in the jurisdiction where it operates.
 - `registrationAuthorityEntityId` is present whenever the register assigns an identifier to the organization, and identifies the organization itself, not one of its establishments.
+- each object of `otherRegistrations`, when present, names a register in which the organization is entered and the identifier that register gives to the organization itself, not to one of its establishments; no object repeats the organization key.
 - `entityLegalFormCode`, when present, is a code the list gives for that jurisdiction, or one of the two reserved codes.
 - `lei`, when present, has valid check digits (ISO 7064 MOD 97-10), and its LEI record carries the same registration authority and the same identifier in it.
 
@@ -1437,6 +1446,7 @@ A subsidiary is a separate organization, with its own Organization credential. T
 
 - `credentialSubject.id` (the DID) is the **sole authoritative identifier** for trust resolution within the Verifiable Trust system. The organization key tells which legal entity stands behind a DID, and that several DIDs belong to the same one.
 - The attributes are statements of the issuer of the credential, an accredited issuer of the ECS ecosystem: a verifier relies on them to the extent it trusts that ecosystem. They are not statements of the registration authority or of GLEIF, and an `lei` is authoritative only through a credential issued under its own governance framework (e.g., vLEI).
+- `otherRegistrations` follows the LEI reference data, which lists further authorities and local identifiers next to the main one, and lets an authority appear more than once when it gives an entity several identifiers: a register that gives an organization its own registration number and also records it under a national tax number, for example.
 - Trusts, funds and international organizations are common cases of organizations entered in no register (`RA999999`). LEI records write the jurisdiction of an international organization as `UN` (the United Nations, its specialized agencies and affiliated organizations), `EU` (an organization established by a treaty signed by all the members of the European Union and no other country) or `XX` (every other case), and its legal form as the reserved code `9999` with the name of the founding treaty as text.
 - The LEI Common Data File format names these attributes `LegalName`, `RegistrationAuthorityID`, `OtherRegistrationAuthorityID`, `RegistrationAuthorityEntityID`, `LegalJurisdiction`, `EntityCategory`, `EntityLegalFormCode`, `OtherLegalForm`, `LegalAddress` and `LEI`.
 
@@ -1490,6 +1500,63 @@ The resulting `json_schema` attribute will be the following JSON Schema.
           "minLength": 1,
           "maxLength": 500,
           "pattern": "^\\S+( \\S+)*$"
+        },
+        "otherRegistrations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "properties": {
+              "registrationAuthorityId": {
+                "type": "string",
+                "pattern": "^RA[0-9]{6}$",
+                "not": {
+                  "const": "RA999999"
+                }
+              },
+              "otherRegistrationAuthorityId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "^\\S+( \\S+)*$"
+              },
+              "registrationAuthorityEntityId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "^\\S+( \\S+)*$"
+              }
+            },
+            "required": [
+              "registrationAuthorityId",
+              "registrationAuthorityEntityId"
+            ],
+            "if": {
+              "properties": {
+                "registrationAuthorityId": {
+                  "const": "RA888888"
+                }
+              },
+              "required": [
+                "registrationAuthorityId"
+              ]
+            },
+            "then": {
+              "required": [
+                "otherRegistrationAuthorityId"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "otherRegistrationAuthorityId"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
         },
         "legalJurisdiction": {
           "type": "string",
@@ -1614,8 +1681,17 @@ The resulting `json_schema` attribute will be the following JSON Schema.
           },
           "then": {
             "not": {
-              "required": [
-                "registrationAuthorityEntityId"
+              "anyOf": [
+                {
+                  "required": [
+                    "registrationAuthorityEntityId"
+                  ]
+                },
+                {
+                  "required": [
+                    "otherRegistrations"
+                  ]
+                }
               ]
             }
           }
@@ -2543,7 +2619,7 @@ sequenceDiagram
 
 How a verifier (a [[ref: VS]], or a [[ref: VUA]] within [PRB-1]) obtains over a [[ref: trusted channel]] the presentation of credentials held by a [[ref: VS]], or by a [[ref: VUA]] for its own User Agent credential (`SERVICE` schemas declared `ON_REQUEST` or `ON_APPROVAL`, [VT-DECL]) or by the person using a [[ref: VUA]] (`PERSON` schemas, [VT-DECL-SUBJECT-2]); `PUBLIC` credentials are read from the holder's DID Document. Two phases: the verifier asks which credentials of the requested schemas the holder will present, and the holder answers, automatically (`ON_REQUEST`) or after the consent and selection of its controller or of the person (`ON_APPROVAL`, `PERSON`), disclosing nothing before that consent; then each credential answered is exchanged on its own, the verifier recording and paying the exchange when one is required, the holder presenting. No answer confirms a claim before the exchange is recorded: a verifier cannot obtain for free what it would pay a presentation for. OpenID4VP and the Digital Credentials API carry no such phases: a [[ref: VS]] requests over them, in this version, only presentations requiring no `CredentialPresentation` ([PRB-5]). Messages: [VT-PRES-VS-MSG].
 
-- [VT-PRES-VS-1] **Discovery.** The verifier identifies the holder by its DID, which it MAY find through a VPR indexer or trust graph, by attributes of the credentials the holder publishes (the organization key of an Organization credential, [ECS-ORG], for example).
+- [VT-PRES-VS-1] **Discovery.** The verifier identifies the holder by its DID, which it MAY find through a VPR indexer or trust graph, by attributes of the credentials the holder publishes (the organization key or another registration of an Organization credential, [ECS-ORG], for example).
 - [VT-PRES-VS-2] **Connection.** A [[ref: trusted channel]] ([VT-CHAN]), after mutual verification: [VS-CONN-VS] between services, [VS-CONN-VUA] and [VUA-CONN-VS] between a service and a User Agent, [VUA-CONN-VUA] between User Agents.
 - [VT-PRES-VS-3] **Request.** The verifier lists the `CredentialSchema` entries it requests, each by its VTJSC, and MAY ask that the presentations be anchored ([VT-PRES-VS-9]). A request MUST NOT mix `ON_REQUEST` schemas with consent schemas (`ON_APPROVAL`, `PERSON`); a mixed request is refused as a whole with an `error` `mixed-request` ([VT-PROTO-4]). It carries no criteria on the credentials (no attribute values, no acceptable issuers): the holder side chooses what to present. It MAY carry a free-text purpose, shown to the controller or the person, that names no attribute and is never confirmed. A presentation carries one credential. The request MUST comply with [PRB]; the holder MUST verify the verifier per [PRT-3] for each requested schema before answering.
 - [VT-PRES-VS-4] **Answer.** Before any `CredentialPresentation` transaction or fee, without disclosing any claim: for `ON_REQUEST` schemas automatically, for `ON_APPROVAL` and `PERSON` schemas only after the consent of [VT-PRES-VS-5] and with the selected credentials only. Under `ON_REQUEST` the holder answers, per schema, its most recently received [[ref: presentable credential]] and whether more remain, the next one only once the previous one was exchanged ([VT-PRES-VS-6]); the order is the time it received each credential, fixed at the first answer of the request, kept across a migration or restore, consistent for equal times, never disclosed; a credential that ceased to be presentable after it was answered is reported with `error` `no-longer-available` carrying its `exchange_id` ([VT-PROTO-4]), and the holder answers the next credential of the order on the verifier's `next`; a credential that ceased to be presentable before being answered is skipped. Per credential answered: an exchange identifier (`exchange_id`, a uuid) chosen by the holder, the issuer DID, whether the holder requires a `CredentialPresentation` and whether the presentation is anchored ([VT-DECL-RECORD-3], [VT-PRES-VS-9]). No reference is named: each party derives them from the DIDs through its indexer, as the VPR applies them ([Record Credential Presentation](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-ac-msg-16-record-credential-presentation)): the issuer reference is the `ISSUER` entry the credential's digest was anchored under while it exists, else an `ISSUER` entry of the issuer for the schema, validated and effective, any one when several, else the `vs_id` of its [[ref: verifiable service entry]] (refused by the VPR while an active entry exists, so that the issuer's branch is paid), the issuer DID matched per [TR-10]; the verifier reference is the verifier's active `VERIFIER` entry for the schema, any one when several, else its [[ref: verifiable service entry]] (`OPEN` or `CREDENTIAL`), none for a VUA verifier ([PRB-1]). The verifier trust-resolves the issuer before paying. A schema with no credential answered is declined ([VT-PRES-VS-5]): no `CredentialPresentation` transaction for it.
