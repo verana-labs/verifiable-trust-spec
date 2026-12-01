@@ -1435,7 +1435,7 @@ An issuer MUST verify, before it issues an Organization credential, that:
 - `entityLegalFormCode`, when present, is a code the list gives for that jurisdiction, or one of the two reserved codes.
 - `lei`, when present, has valid check digits (ISO 7064 MOD 97-10), and its LEI record carries the same registration authority and the same identifier in it.
 
-When a later version of the list includes a register for which an issuer used `RA888888`, the issuer MUST use the code of the register in the credentials it issues from then on, and MUST re-issue with that code, without waiting for their expiry, the credentials that carry `RA888888` for that register: until then the same organization has two organization keys.
+When a later version of the list includes a register for which an issuer used `RA888888`, the issuer MUST use the code of the register in the credentials it issues from then on, in the organization key and in `otherRegistrations`. It MUST re-issue with that code, without waiting for their expiry, the credentials that carry `RA888888` for that register in their organization key: until then the same organization has two organization keys. A credential that carries it only in an object of `otherRegistrations` need not be issued again: these objects are not part of the key, so the former code makes no second organization.
 
 An establishment of an organization, and a branch registered in the jurisdiction of the organization it belongs to, are not organizations: the services they operate present the Organization credential of the organization.
 
