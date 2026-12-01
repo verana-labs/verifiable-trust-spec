@@ -1219,7 +1219,7 @@ To verify that a `CredentialSchema` entry in a VPR is an Essential Credential Sc
 | OrganizationCredential | `sha384-QavjwIoCcKbT3Nsc9M/O6v/wfZAVspyhAALWAYt5aGjEMmF9Ieox47ygGTXtz0Rs` |
 | PersonaCredential | `sha384-upB036Jcqw2Z50NlVK7XqwjjnH7G+R53ilCdmhKv4YdA5ZBy6wygjBwkj4v/2ZV+` |
 | UserAgentCredential | `sha384-rIWkh3zBD1Ak7CNGpAwZ/ONSmf+ywOYSF3H60ULc9/a1ZYKv6EqiQMJ2dm8dOfjm` |
-| BadgeCredential | `sha384-Gp0C7FAR2/118AOffxrhqy/ucwL5VbAK3paewE/LG9ACVMbj3J18UjWNeAu5jlcb` |
+| BadgeCredential | `sha384-PL0E06WW9ZsJUZh5BJDeJFUY6qSGyl9wG047XiAFGrxxSHorE2e+c7qyrNzbRqce` |
 
 The `$id` property is excluded because it contains the VPR-specific schema identifier, which varies across deployments. The remaining schema content is identical for all conforming ECS Ecosystems.
 
@@ -1896,7 +1896,7 @@ Credential subject object of schema MUST contain the following attributes:
 - `department` (string) (*optional*): organizational unit of the holder within the issuer's organization.  
   UTF8 charset, min length: 1 char, max length: 128 chars.
 
-- `email` (string) (*optional*): email address of the holder, as the issuer asserts it ([ECS-BADGE-2]). MUST be a mailbox as defined by [RFC 5321](https://www.rfc-editor.org/rfc/rfc5321#section-4.1.2) (JSON Schema `format` `email`).  
+- `email` (string) (*optional*): email address of the holder, as the issuer asserts it ([ECS-BADGE-2]). MUST be a mailbox as defined by [RFC 5321](https://www.rfc-editor.org/rfc/rfc5321#section-4.1.2), written in ASCII with a dot-atom local part and a domain name: a quoted local part, an address literal and an internationalized address ([RFC 6531](https://www.rfc-editor.org/rfc/rfc6531)) are not permitted. The issuer MUST write the domain in lower case ([ECS-BADGE-4]). Enforced via the JSON Schema `pattern` below; the `format` `email` of the schema is an annotation, which a validator checks only when format assertion is enabled.  
   Max length: 254 chars.
 
 - `phoneNumber` (string) (*optional*): telephone number of the holder, as the issuer asserts it ([ECS-BADGE-2]), in [E.164](https://www.itu.int/rec/T-REC-E.164) format: `+` followed by the country code and the subscriber number, digits only (e.g., `+33612345678`); enforced via the JSON Schema `pattern` below.  
@@ -1914,6 +1914,7 @@ Credential subject object of schema MUST contain the following attributes:
 - [ECS-BADGE-1] Badge attributes identify the holder and carry informative facts only. A verifier MUST NOT interpret any Badge attribute (such as `title` or `department`) as a role, permission, or authorization assertion: authorization decisions belong to the relying party, based on its own rules over verified facts.
 - [ECS-BADGE-2] `email` and `phoneNumber` are values the issuer asserts: this specification does not require the issuer to have verified that the holder controls the address or the number, and any [[ref: VS]] can issue a Badge ([VT-ECS-JSON-SCHEMA-VPR-CONFIG]). A verifier MUST NOT treat `email` or `phoneNumber` as evidence that the holder controls the address or the number, and so MUST NOT give access to an account on the match of that value alone, unless it has its own reason to trust the issuer for that value (for example, the issuer is the organization that operates the mail domain of the address).
 - [ECS-BADGE-3] `photo`, `biometricPattern`, `email` and `phoneNumber` identify the holder across presentations. A holder SHOULD disclose them only to a verifier that needs them, and a verifier SHOULD NOT request them by default.
+- [ECS-BADGE-4] To compare an `email` value with another address, a relying party MUST compare the domains without regard to case: the issuer writes the domain in lower case, and the other address may not. It compares the local parts as they are written, unless it knows that the mail domain ignores their case.
 
 **Implementation notes (non-normative):**
 
@@ -1966,6 +1967,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
         "email": {
           "type": "string",
           "format": "email",
+          "pattern": "^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$",
           "maxLength": 254
         },
         "phoneNumber": {
