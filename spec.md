@@ -1216,7 +1216,7 @@ To verify that a `CredentialSchema` entry in a VPR is an Essential Credential Sc
 | Schema | Digest |
 |---|---|
 | ServiceCredential | `sha384-0v+BAFGpnBX/RVqH9dUlMglxMrD4AKy4qUtb1lMN4iW9I2gO7XjcUfmGOf0oInP3` |
-| OrganizationCredential | `sha384-X0PoE9/BRkx7Tphbn63kS80DczMXqva1y/5RdeeWRoS+SszrtcZXmXlRBNTxrFNF` |
+| OrganizationCredential | `sha384-zutvarFnZ75EyRUPBP6TBFQk11WjVy9dxuaK/dD8IhNQMlVsVghBdMAKEzIxrj0L` |
 | PersonaCredential | `sha384-upB036Jcqw2Z50NlVK7XqwjjnH7G+R53ilCdmhKv4YdA5ZBy6wygjBwkj4v/2ZV+` |
 | UserAgentCredential | `sha384-rIWkh3zBD1Ak7CNGpAwZ/ONSmf+ywOYSF3H60ULc9/a1ZYKv6EqiQMJ2dm8dOfjm` |
 | BadgeCredential | `sha384-PL0E06WW9ZsJUZh5BJDeJFUY6qSGyl9wG047XiAFGrxxSHorE2e+c7qyrNzbRqce` |
@@ -1361,8 +1361,8 @@ Credential subject object of schema MUST contain the following attributes:
 - `logoDigestSri` (string) (*mandatory*): Subresource Integrity digest of the `logoUri` resource, encoded as <algorithm>-<base64-digest> (SRI format).  
   Max length: 256 chars.
 
-- `registrationAuthorityId` (string) (*mandatory*): code of the register in which the organization is entered, taken from the [GLEIF Registration Authorities List](https://www.gleif.org/en/about-lei/code-lists/gleif-registration-authorities-list). Two reserved codes of that list are used: `RA999999` when the organization is entered in no register, and `RA888888` when its register is not in the list. GLEIF reserves `RA888888` as an interim code, for the time it takes to add a register to the list at the request of an LEI issuer. This specification gives it a lasting meaning, any register that is not in the list, with no time limit: the issuer of an Organization credential is not an LEI issuer and cannot have a register added.  
-  Pattern: `^RA[0-9]{6}$`.
+- `registrationAuthorityId` (string) (*mandatory*): code of the register in which the organization is entered, taken from the [GLEIF Registration Authorities List](https://www.gleif.org/en/about-lei/code-lists/gleif-registration-authorities-list). Two reserved codes of that list are used: `RA999999` when the organization is entered in no register, and `RA888888` when its register is not in the list. GLEIF reserves `RA888888` as an interim code, for the time it takes to add a register to the list at the request of an LEI issuer. This specification gives it a lasting meaning, any register that is not in the list, with no time limit: the issuer of an Organization credential is not an LEI issuer and cannot have a register added. The third reserved code of the list, `RA777777`, MUST NOT be used: it stands for the public legal documents against which an LEI issuer validated a government entity or an international organization, it is not a register, and GLEIF does not allow it as a registration authority either.  
+  Pattern: `^RA[0-9]{6}$`, `RA777777` excluded.
 
 - `otherRegistrationAuthorityId` (string) (*conditional*): designation of the register when it is not in the list. MUST be present when `registrationAuthorityId` is `RA888888`, and MUST NOT be present otherwise.  
   UTF8 charset, min length: 1 char, max length: 500 chars, no leading, trailing or consecutive spaces.
@@ -1371,7 +1371,7 @@ Credential subject object of schema MUST contain the following attributes:
   UTF8 charset, min length: 1 char, max length: 500 chars, no leading, trailing or consecutive spaces.
 
 - `otherRegistrations` (array of objects) (*optional*): other registrations of the organization: an identifier that the register of `registrationAuthorityId` gives to the organization besides `registrationAuthorityEntityId`, or the identifier of the organization in another register. MUST NOT be present when `registrationAuthorityId` is `RA999999`. One to ten objects, all different. Each object MUST contain no other attribute than the following:
-  - `registrationAuthorityId` (string) (*mandatory*): code of the register, as for the attribute of the same name above. MUST NOT be `RA999999`.
+  - `registrationAuthorityId` (string) (*mandatory*): code of the register, as for the attribute of the same name above. MUST NOT be `RA999999` or `RA777777`.
   - `otherRegistrationAuthorityId` (string) (*conditional*): designation of the register when it is not in the list. MUST be present when `registrationAuthorityId` is `RA888888`, and MUST NOT be present otherwise.
   - `registrationAuthorityEntityId` (string) (*mandatory*): identifier of the organization in that register, written as the register writes it.
 
@@ -1487,7 +1487,10 @@ The resulting `json_schema` attribute will be the following JSON Schema.
         },
         "registrationAuthorityId": {
           "type": "string",
-          "pattern": "^RA[0-9]{6}$"
+          "pattern": "^RA[0-9]{6}$",
+          "not": {
+            "const": "RA777777"
+          }
         },
         "otherRegistrationAuthorityId": {
           "type": "string",
@@ -1513,7 +1516,10 @@ The resulting `json_schema` attribute will be the following JSON Schema.
                 "type": "string",
                 "pattern": "^RA[0-9]{6}$",
                 "not": {
-                  "const": "RA999999"
+                  "enum": [
+                    "RA999999",
+                    "RA777777"
+                  ]
                 }
               },
               "otherRegistrationAuthorityId": {

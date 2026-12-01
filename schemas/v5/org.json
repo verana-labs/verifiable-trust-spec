@@ -30,7 +30,10 @@
         },
         "registrationAuthorityId": {
           "type": "string",
-          "pattern": "^RA[0-9]{6}$"
+          "pattern": "^RA[0-9]{6}$",
+          "not": {
+            "const": "RA777777"
+          }
         },
         "otherRegistrationAuthorityId": {
           "type": "string",
@@ -56,7 +59,10 @@
                 "type": "string",
                 "pattern": "^RA[0-9]{6}$",
                 "not": {
-                  "const": "RA999999"
+                  "enum": [
+                    "RA999999",
+                    "RA777777"
+                  ]
                 }
               },
               "otherRegistrationAuthorityId": {
