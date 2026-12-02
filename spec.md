@@ -559,7 +559,7 @@ A VTJSC MUST include, at a minimum, the following attributes:
 - a valid cryptographic proof, as defined by the Verifiable Credentials specification
 
 ::: note
-[vc-json-schema](https://www.w3.org/TR/vc-json-schema/#jsonschemacredential) defines the `credentialSchema` attribute content. It MUST be exactly as specified in [vc-json-schema](https://www.w3.org/TR/vc-json-schema/#jsonschemacredential).
+The `credentialSchema` content is exactly as [vc-json-schema](https://www.w3.org/TR/vc-json-schema/#jsonschemacredential) defines it.
 :::
 This credential provides verifiable evidence of:
 
