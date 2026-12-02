@@ -1823,11 +1823,13 @@ Credential subject object of schema MUST contain the following attributes:
 - `onboardingSummaryDigestSri` (string) (*optional*): Subresource Integrity digest, encoded as <algorithm>-<base64-digest> (SRI format), of the **onboarding summary** compiled by the issuer: the document describing the information, proofs and decisions of the validation of the natural person that led to this issuance. The counterpart, for a schema in `NO_ONBOARDING_PROCESS` holder mode, of the `onboarding_summary_digest` a validator records on a `HOLDER` `Accreditation` entry. The issuer MUST retain the summary for the period its ecosystem governance framework requires, MUST produce it to the ecosystem governance authority on request, MAY share it with the subject, and MUST NOT publish it. Whether accredited issuers MUST set this attribute is decided by the ecosystem governance framework.  
   Max length: 256 chars.
 
+- [ECS-PERSONA-1] A relying party MUST NOT interpret `controllerCountryCode` or `controllerJurisdiction` as the verified legal domicile of the controller, unless stronger evidence or credentials support it.
+- [ECS-PERSONA-2] When `controllerJurisdiction` is present, a relying party SHOULD give it precedence over `controllerCountryCode` for legal interpretation.
+
 **Implementation notes (non-normative):**
 
-- `controllerCountryCode` and `controllerJurisdiction` are included to enable jurisdictional policy enforcement (e.g., moderation, compliance). They MUST NOT be interpreted as verified legal domicile unless supported by stronger evidence/credentials.
+- `controllerCountryCode` and `controllerJurisdiction` are included to enable jurisdictional policy enforcement (e.g., moderation, compliance), within the limits of [ECS-PERSONA-1] and [ECS-PERSONA-2].
 - The Persona DID (`credentialSubject.id`) remains the authoritative identifier for trust resolution within the Verifiable Trust system.
-- If `controllerJurisdiction` is present, it SHOULD take precedence over `controllerCountryCode` for legal interpretation purposes.
 
 The resulting `json_schema` attribute will be the following JSON Schema.
 
