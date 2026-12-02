@@ -556,7 +556,7 @@ A VTJSC MUST include, at a minimum, the following attributes:
   - `type`: `JsonSchema`
   - `jsonSchema.$ref`: a reference to the JSON Schema stored in the VPR
   - `digestSRI`: a Subresource Integrity digest of the referenced JSON Schema, computed over the schema as the VPR stores it (JCS-canonical)
-- a valid cryptographic proof, as defined by the Verifiable Credentials specification
+- a Data Integrity proof as defined by the W3C [Verifiable Credential Data Integrity](https://www.w3.org/TR/vc-data-integrity/) Recommendation: a `DataIntegrityProof` with a `cryptosuite`
 
 ::: note
 The `credentialSchema` content is exactly as [vc-json-schema](https://www.w3.org/TR/vc-json-schema/#jsonschemacredential) defines it.
@@ -733,7 +733,7 @@ A W3C Verifiable Trust Credential MUST include, at a minimum, the following attr
 - `credentialSchema`: an object containing:
   - `id`: the identifier of the VTJSC issued by the Ecosystem DID
   - `type`: `JsonSchemaCredential`
-- a valid cryptographic proof, as defined by the Verifiable Credentials specification
+- a Data Integrity proof as defined by the W3C [Verifiable Credential Data Integrity](https://www.w3.org/TR/vc-data-integrity/) Recommendation: a `DataIntegrityProof` with a `cryptosuite`
 
 #### W3C VTC Example
 
