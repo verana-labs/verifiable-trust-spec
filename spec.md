@@ -847,7 +847,7 @@ A DID Document presents as Linked-VPs the Verifiable Trust Credentials its DID h
   ]
 ```
 
-> The `example` component of the fragment identifier is an **arbitrary, controller-defined qualifier** and MAY be any value chosen by the DID controller to prevent fragment collisions within the same DID Document (e.g., a schema name, logical grouping, version label, or sequence identifier). It has no normative meaning beyond uniqueness within the DID Document.
+> The `example` component of the fragment identifier is an **arbitrary, controller-defined qualifier** and can be any value chosen by the DID controller to prevent fragment collisions within the same DID Document (e.g., a schema name, logical grouping, version label, or sequence identifier). It has no normative meaning beyond uniqueness within the DID Document.
 
 ### [VT-CRED-ANON] AnonCreds Verifiable Trust Credential (VTC)
 
