@@ -2736,7 +2736,7 @@ The chain and the status lists are the source of truth on the state of a credent
 
 ### [VT-BIND] Bindings
 
-A binding maps [VT-PROTO] onto one [[ref: trusted channel protocol]] of [VT-CHAN-2]; adding a protocol to the list adds a binding. Bindings are published separately from this specification.
+A binding maps [VT-PROTO] onto one [[ref: trusted channel protocol]] of [VT-CHAN-2]; adding a protocol to the list adds a binding. A binding is a separate document, not a part of this specification.
 
 - [VT-BIND-1] **Content.** A binding specifies:
   1. the DID Document service type, and how a channel is opened from the DID;
