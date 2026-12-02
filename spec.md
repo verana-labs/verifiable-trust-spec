@@ -2286,7 +2286,7 @@ This section specifies how a [[ref: VS]] MUST declare its [[ref: trusted channel
 
 - [VS-SVC-8] **Declared protocol endpoints.** When a [[ref: VS]] operates one of the following, it MUST declare it in its [[ref: DID Document]] before using it, with the service type given here, and MUST keep the entry current for as long as artifacts that reference the endpoint are in circulation (a base under which credentials still in circulation carry a status reference stays declared until they are re-issued or expire):
   - `CredentialStatusList`: the base URL(s) under which the VS publishes the status lists its credentials reference: those of its `NO_DIGEST` schemas ([VT-DECL-ANCHOR-2]) and any status list carried in addition to the digest under an anchored schema ([VT-DECL-ANCHOR-1]), such as [Token Status Lists](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-status-list-21). The entry names bases, not lists: a status reference carried by a credential (the `status` claim of an SD-JWT VTC, the `status` element of the MSO of an mdoc VTC) MUST have one of the declared bases as a prefix, with the same scheme, host and port.
-  - `OpenId4VciCredentialIssuer`: the credential issuer identifier (the URL under which the OpenID4VCI issuer metadata is published) of a VS that issues over OpenID4VCI.
+  - `OID4VCI`, the service type registered for a credential issuer in the W3C [DID Document Property Extensions](https://www.w3.org/TR/did-extensions-properties/): the credential issuer identifier (the URL under which the OpenID4VCI issuer metadata is published) of a VS that issues over OpenID4VCI.
   - `OpenId4VpVerifier`: the request endpoint of a VS that requests presentations over OpenID4VP.
 
   AnonCreds objects (schemas, credential definitions, revocation registry definitions, status lists, tails files) are not declared here: how an issuer publishes them, and how their identifiers resolve, is defined by the AnonCreds method of its DID method (the did:web AnonCreds method, did:webvh attested resources, the ledger of did:indy or did:cheqd), not by this specification.
@@ -2350,7 +2350,7 @@ The following example shows a Verifiable Service DID Document that declares its 
   },
   {
     "id": "did:example:service#oid4vci",
-    "type": "OpenId4VciCredentialIssuer",
+    "type": "OID4VCI",
     "serviceEndpoint": "https://example.com/oid4vci"
   },
   {
