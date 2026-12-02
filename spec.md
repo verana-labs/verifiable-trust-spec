@@ -861,7 +861,7 @@ An ecosystem declares the AnonCreds container in a schema's `credential_format` 
 - **Holder correlation resistance** is needed — no correlatable identifier is shared during issuance or presentation.
 
 ::: note
-Using AnonCreds for ECS User Agent VTCs is REQUIRED as specified in [VUA-REQ], and for ECS Badge VTCs as specified in [VT-ECS-CRED]. See also [VT-ECS-UA-CRED-ANON] and [VT-ECS-BADGE-CRED-ANON].
+[VUA-REQ] requires AnonCreds for ECS User Agent VTCs, and [VT-ECS-CRED] for ECS Badge VTCs. See also [VT-ECS-UA-CRED-ANON] and [VT-ECS-BADGE-CRED-ANON].
 :::
 
 #### AnonCreds VTC Setup
@@ -2394,7 +2394,7 @@ The `MCP` and `A2A` service type strings used above are illustrative. Ecosystems
 - [VUA-REQ-4] A [[ref: VUA]] MUST implement DIDComm Messaging v2 (any 2.x version) and SHOULD implement every other [[ref: trusted channel protocol]] listed in [VT-CHAN-2], so that it shares at least one with every [[ref: VS]] and every other VUA; its connections are trusted channels ([VT-CHAN]).
 
 ::: note
-Using [anoncreds](https://anoncreds.github.io/anoncreds-spec/) for ECS User Agent VTCs is REQUIRED to reduce correlation and tracking risks, together with selective disclosure and unlinkable presentations.
+[VUA-REQ-1] and [VUA-REQ-2] require [anoncreds](https://anoncreds.github.io/anoncreds-spec/) for ECS User Agent VTCs, to reduce correlation and tracking risks, together with selective disclosure and unlinkable presentations.
 :::
 
 ::: note
