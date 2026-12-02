@@ -2875,21 +2875,11 @@ Examples below illustrate how trust resolution is performed assuming that all re
 
 ### Verify the credential is cryptographically valid
 
-- For W3C VTCs: verify the credential signature using the issuer's DID Document and ensure the credential conforms to the W3C Verifiable Credentials Data Model v2.0
-- For AnonCreds VTCs: verify the zero-knowledge proof using the issuer's Credential Definition
-- For SD-JWT VTCs: verify the issuer-signed JWT with the issuer key determined per [VT-CRED-SDJWT-6], and verify the Key Binding JWT against the `cnf` claim
-- For mdoc VTCs: verify `issuerAuth` with the issuer key determined per [VT-CRED-MDOC-5], and `deviceAuth` and the disclosed elements per [VT-CRED-MDOC-6]
+- Verify the credential as [TR-2] states for its container.
 
 ### Resolve the referenced JSON Schema Credential
 
-- For W3C VTCs: read `credentialSchema.id` from the credential to locate the VTJSC directly
-- For AnonCreds VTCs: resolve the Credential Definition referenced in the credential, resolve the AnonCreds Schema that its `schemaId` names, check that its `issuerId` is the Ecosystem DID, then obtain the VTJSC identifier from the relationship that the AnonCreds method carries for that Schema ([VT-CRED-ANON])
-- For SD-JWT VTCs: verify `vct#integrity`, resolve the `vct` Type Metadata, then read its `relatedJsonSchemaCredentialId` to locate the VTJSC
-- For mdoc VTCs: read the `relatedJsonSchemaCredentialId` element of the `io.verana.vt` namespace to locate the VTJSC
-- Verify:
-  - the vtjsc signature
-  - that it is issued by an Ecosystem DID
-  - that it binds to a valid `CredentialSchema` entry in the VPR
+- Locate and verify the VTJSC as [TR-3] states for the credential's container.
 
 ### Determine the issuance time of the credential (anchored schemas only)
 
