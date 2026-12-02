@@ -2908,13 +2908,12 @@ A failed step rejects the credential ([TR-8]).
 
 ### Determine the governing Ecosystem
 
-- From the vtjsc, read the `issuer` field
-- This DID identifies the Ecosystem that:
+- Take the `Ecosystem` entry that controls the `CredentialSchema` entry of the VTJSC ([TR-3], [TR-7]). This Ecosystem:
   - controls the registry entry
   - defines the credential schema
   - governs issuer authorization rules
 
-This Ecosystem is the ultimate trust root for the credential.
+Its [[ref: Ecosystem DID]], the issuer of the VTJSC, is the trust root for the credential.
 
 ### Summary
 
