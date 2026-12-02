@@ -2932,11 +2932,11 @@ A relying party can therefore answer the following questions deterministically:
 
 All trust decisions are derived from verifiable artifacts and cryptographic proofs, without relying on issuer-asserted claims or implicit trust.
 
-## Verifiable Trust Agent Flow Examples
+## Verifiable Service Flow Examples
 
 *This section is non-normative.*
 
-The following examples illustrate end-to-end interaction sequences between Verifiable Trust agents and the [[ref: VPR]]. They show how the various pieces — DIDComm exchanges, VPR transactions, DID Document updates, and trust resolution — fit together in practice. They use DIDComm, the trusted channel protocol every VS implements ([VS-SVC-2], [VT-CHAN]). Each example assumes the participants are conformant [[ref: VSs]] (see [VS-REQ]) operating against a single [[ref: VPR]] (e.g., a Verana network).
+The following examples illustrate end-to-end interaction sequences between Verifiable Services and the [[ref: VPR]]. They show how the various pieces — DIDComm exchanges, VPR transactions, DID Document updates, and trust resolution — fit together in practice. They use DIDComm, the trusted channel protocol every VS implements ([VS-SVC-2], [VT-CHAN]). Each example assumes the participants are conformant [[ref: VSs]] (see [VS-REQ]) operating against a single [[ref: VPR]] (e.g., a Verana network).
 
 ### Example 1 — Issuing a public W3C credential to a holder
 
