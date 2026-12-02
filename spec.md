@@ -1219,7 +1219,7 @@ To verify that a `CredentialSchema` entry in a VPR is an Essential Credential Sc
 | OrganizationCredential | `sha384-QavjwIoCcKbT3Nsc9M/O6v/wfZAVspyhAALWAYt5aGjEMmF9Ieox47ygGTXtz0Rs` |
 | PersonaCredential | `sha384-upB036Jcqw2Z50NlVK7XqwjjnH7G+R53ilCdmhKv4YdA5ZBy6wygjBwkj4v/2ZV+` |
 | UserAgentCredential | `sha384-rIWkh3zBD1Ak7CNGpAwZ/ONSmf+ywOYSF3H60ULc9/a1ZYKv6EqiQMJ2dm8dOfjm` |
-| BadgeCredential | `sha384-ZxJ2aRpoF/5DJSILWwOES6bmpMg3RZYOfO2CCF8hC/YDNvU+PhCqAnAXq/66nXCq` |
+| BadgeCredential | `sha384-PL0E06WW9ZsJUZh5BJDeJFUY6qSGyl9wG047XiAFGrxxSHorE2e+c7qyrNzbRqce` |
 
 The `$id` property is excluded because it contains the VPR-specific schema identifier, which varies across deployments. The remaining schema content is identical for all conforming ECS Ecosystems.
 
@@ -1887,7 +1887,7 @@ Credential subject object of schema MUST contain the following attributes:
 - `name` (string) (*mandatory*): display name of the human the credential is issued to.  
   UTF8 charset, min length: 1 char, max length: 256 chars.
 
-- `photo` (string) (*mandatory*): portrait photograph of the holder, embedded inline as a base64-encoded [`data:` URI](https://www.rfc-editor.org/rfc/rfc2397). MUST match `data:image/png;base64,<base64-data>` or `data:image/jpeg;base64,<base64-data>` (the only allowed media types are `image/png` and `image/jpeg`); enforced via the JSON Schema `pattern` below. Used as the reference image for face-matching authentication challenges.  
+- `photo` (string) (*optional*): portrait photograph of the holder, embedded inline as a base64-encoded [`data:` URI](https://www.rfc-editor.org/rfc/rfc2397). MUST match `data:image/png;base64,<base64-data>` or `data:image/jpeg;base64,<base64-data>` (the only allowed media types are `image/png` and `image/jpeg`); enforced via the JSON Schema `pattern` below. When present, used as the reference image for face-matching authentication challenges.  
   URI format (`data:` scheme), max length: 262144 chars.
 
 - `title` (string) (*optional*): position or title of the holder within the issuer's organization (e.g., `CEO`, `Janitor`).  
@@ -1895,6 +1895,12 @@ Credential subject object of schema MUST contain the following attributes:
 
 - `department` (string) (*optional*): organizational unit of the holder within the issuer's organization.  
   UTF8 charset, min length: 1 char, max length: 128 chars.
+
+- `email` (string) (*optional*): email address of the holder, which the issuer has verified that the holder controls ([ECS-BADGE-2]). MUST be a mailbox as defined by [RFC 5321](https://www.rfc-editor.org/rfc/rfc5321#section-4.1.2), written in ASCII with a dot-atom local part and a domain name: a quoted local part, an address literal and an internationalized address ([RFC 6531](https://www.rfc-editor.org/rfc/rfc6531)) are not permitted. The issuer MUST write the domain in lower case ([ECS-BADGE-4]). Enforced via the JSON Schema `pattern` below; the `format` `email` of the schema is an annotation, which a validator checks only when format assertion is enabled.  
+  Max length: 254 chars.
+
+- `phoneNumber` (string) (*optional*): telephone number of the holder, which the issuer has verified that the holder controls ([ECS-BADGE-2]), in [E.164](https://www.itu.int/rec/T-REC-E.164) format: `+` followed by the country code and the subscriber number, digits only (e.g., `+33612345678`); enforced via the JSON Schema `pattern` below.  
+  Max length: 16 chars.
 
 - `birthDate` (integer) (*optional*): date of birth of the holder, encoded as a "dateint" integer `YYYYMMDD` (e.g., `19910521`). The integer encoding enables zero-knowledge predicate proofs (e.g., `age >= 18`) without revealing the value (see [VT-CRED-ANON]).  
   Allowed values: 10000101 to 99991231 (inclusive).
@@ -1905,13 +1911,17 @@ Credential subject object of schema MUST contain the following attributes:
 - `biometricPatternScheme` (string) (*conditional*): identifier of the scheme of `biometricPattern`: biometric modality, feature extractor, template-protection/encryption scheme, and version. Scheme identifier values are defined by the [[ref: ecosystem]]'s governance framework.  
   MUST be present when `biometricPattern` is present (enforced via JSON Schema `dependentRequired`). UTF8 charset, min length: 1 char, max length: 128 chars.
 
-Badge attributes identify the holder and carry informative facts only. A verifier MUST NOT interpret any Badge attribute (such as `title` or `department`) as a role, permission, or authorization assertion: authorization decisions belong to the relying party, based on its own rules over verified facts.
+- [ECS-BADGE-1] Badge attributes identify the holder and carry informative facts only. A verifier MUST NOT interpret any Badge attribute (such as `title` or `department`) as a role, permission, or authorization assertion: authorization decisions belong to the relying party, based on its own rules over verified facts.
+- [ECS-BADGE-2] `email` and `phoneNumber` are communication channel attributes. An issuer MUST NOT set one in a Badge unless it has verified, before it issues the Badge, that the holder controls the address or the number: for example by a code sent to it that the holder returns, or because the issuer itself assigned the address or the number to the holder. A verifier cannot check that an issuer did so, and any [[ref: VS]] can issue a Badge ([VT-ECS-JSON-SCHEMA-VPR-CONFIG]): the value is as reliable as its issuer. Unless it has its own reason to trust the issuer for that value (for example, the issuer is the organization that operates the mail domain of the address), a verifier MUST NOT treat `email` or `phoneNumber` as evidence that the holder controls the address or the number, and so MUST NOT give access to an account on the match of that value alone.
+- [ECS-BADGE-3] `photo`, `biometricPattern`, `email` and `phoneNumber` identify the holder across presentations. A holder SHOULD disclose them only to a verifier that needs them, and a verifier SHOULD NOT request them by default.
+- [ECS-BADGE-4] To compare an `email` value with another address, a relying party MUST compare the domains without regard to case: the issuer writes the domain in lower case, and the other address may not. It compares the local parts as they are written, unless it knows that the mail domain ignores their case.
 
 **Implementation notes (non-normative):**
 
-- **No subject identifier.** Consistent with the AnonCreds container ([VT-CRED-ANON]), the schema defines no `id` attribute: holder binding relies on the holder's link secret, and the subject is identified by the (issuer, `badgeNumber`) pair. This avoids introducing a globally correlatable identifier into a user-held credential.
+- **No subject identifier.** Consistent with the AnonCreds container ([VT-CRED-ANON]), the schema defines no `id` attribute: holder binding relies on the holder's link secret, and the subject is identified by the (issuer, `badgeNumber`) pair. This avoids introducing a globally correlatable identifier into every presentation of a user-held credential; the optional `email` and `phoneNumber` are such identifiers, disclosed selectively (below).
 - **Embedded media.** `photo` (a `data:` URI) and `biometricPattern` (raw base64) are embedded inline rather than referenced by a network-dereferenceable (e.g. `https:`) URI: dereferencing a hosted resource would create a tracking and correlation vector and make biometric data web-retrievable.
-- **Selective disclosure.** `photo` and `biometricPattern` are inherently strong correlation handles. Holders SHOULD disclose them only when an authentication challenge requires them (e.g., a face-match with liveness check), and verifiers SHOULD NOT request them by default.
+- **Selective disclosure.** `photo` and `biometricPattern` are inherently strong correlation handles, and `email` and `phoneNumber` are globally correlatable identifiers: this is the reason for [ECS-BADGE-3]. A verifier typically needs the first two for an authentication challenge (e.g., a face-match with liveness check), and the last two to match the holder with an account or an invitation that names the address or the number.
+- **Contact attributes.** `email` and `phoneNumber` let a relying party match a Badge with the accounts of identity providers that key their users on an email address or a phone number, within the limit of [ECS-BADGE-2]: the value is only as reliable as its issuer. A relying party that matched an account on an address asserted by any issuer would give that account to whoever asserts the address, the known takeover by an unverified email claim. [ECS-BADGE-2] requires the issuer to verify that the holder controls the address or the number before it issues the Badge; the method it uses, and what an issuer that sets an unverified value is liable to, are defined by the ecosystem's governance framework.
 - **Matching topology.** How a `biometricPattern` is matched against a live capture (which party runs the match, who holds decryption keys for the protected template) is defined by the ecosystem's governance framework and is out of scope of this specification.
 
 The resulting `json_schema` attribute will be the following JSON Schema.
@@ -1954,6 +1964,17 @@ The resulting `json_schema` attribute will be the following JSON Schema.
           "minLength": 1,
           "maxLength": 128
         },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$",
+          "maxLength": 254
+        },
+        "phoneNumber": {
+          "type": "string",
+          "pattern": "^\\+[1-9][0-9]{1,14}$",
+          "maxLength": 16
+        },
         "birthDate": {
           "type": "integer",
           "minimum": 10000101,
@@ -1972,8 +1993,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
       },
       "required": [
         "badgeNumber",
-        "name",
-        "photo"
+        "name"
       ],
       "dependentRequired": {
         "biometricPattern": ["biometricPatternScheme"]
