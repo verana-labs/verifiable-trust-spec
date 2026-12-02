@@ -30,7 +30,10 @@
         },
         "registrationAuthorityId": {
           "type": "string",
-          "pattern": "^RA[0-9]{6}$"
+          "pattern": "^RA[0-9]{6}$",
+          "not": {
+            "const": "RA777777"
+          }
         },
         "otherRegistrationAuthorityId": {
           "type": "string",
@@ -43,6 +46,66 @@
           "minLength": 1,
           "maxLength": 500,
           "pattern": "^\\S+( \\S+)*$"
+        },
+        "otherRegistrations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "properties": {
+              "registrationAuthorityId": {
+                "type": "string",
+                "pattern": "^RA[0-9]{6}$",
+                "not": {
+                  "enum": [
+                    "RA999999",
+                    "RA777777"
+                  ]
+                }
+              },
+              "otherRegistrationAuthorityId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "^\\S+( \\S+)*$"
+              },
+              "registrationAuthorityEntityId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "^\\S+( \\S+)*$"
+              }
+            },
+            "required": [
+              "registrationAuthorityId",
+              "registrationAuthorityEntityId"
+            ],
+            "if": {
+              "properties": {
+                "registrationAuthorityId": {
+                  "const": "RA888888"
+                }
+              },
+              "required": [
+                "registrationAuthorityId"
+              ]
+            },
+            "then": {
+              "required": [
+                "otherRegistrationAuthorityId"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "otherRegistrationAuthorityId"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
         },
         "legalJurisdiction": {
           "type": "string",
@@ -167,8 +230,17 @@
           },
           "then": {
             "not": {
-              "required": [
-                "registrationAuthorityEntityId"
+              "anyOf": [
+                {
+                  "required": [
+                    "registrationAuthorityEntityId"
+                  ]
+                },
+                {
+                  "required": [
+                    "otherRegistrations"
+                  ]
+                }
               ]
             }
           }
