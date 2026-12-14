@@ -205,8 +205,8 @@
         "validationSource": {
           "type": "string",
           "enum": [
-            "OWN_REGISTER",
-            "REGISTER",
+            "AUTHORITATIVE_SOURCE",
+            "VERIFIED_AGAINST_SOURCE",
             "OTHER_EVIDENCE"
           ]
         },
