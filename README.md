@@ -23,6 +23,14 @@ Each version keeps its markdown source in its own directory:
 CI renders every version from its source on each deploy, so no page can fall
 out of step with its markdown.
 
+## Bindings
+
+A binding maps the Verifiable Trust Protocol ([VT-PROTO]) onto one trusted channel protocol ([VT-BIND]). Each binding keeps its markdown source in its own directory:
+
+| Binding | Source | Page |
+| --- | --- | --- |
+| DIDComm v2 (vt-flow 2.0), draft | [bindings/didcomm-v2/spec.md](bindings/didcomm-v2/spec.md) | `/bindings/didcomm-v2/` |
+
 [.github/CODEOWNERS](.github/CODEOWNERS) lists the frozen versions. A pull
 request that changes a frozen version needs a review from an owner of that
 path. To freeze a version, add its directory to that file. To unfreeze a
