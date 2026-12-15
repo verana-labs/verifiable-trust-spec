@@ -438,7 +438,7 @@ Example of a JSON Schema credential schema:
 
 ```json
 {
-  "$id": "vpr:verana:VPR_CHAIN_ID:cs:VPR_CREDENTIAL_SCHEMA_ID",
+  "$id": "vpr:verana:VPR_ID:cs:VPR_CREDENTIAL_SCHEMA_ID",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "ExampleCredential",
   "description": "ExampleCredential using JsonSchema",
@@ -504,7 +504,7 @@ object "CredentialSchema (in VPR)" as cs {
 }
 object "Verifiable Trust JSON Schema Credential" as jsc #3fbdb6 {
   issuer: did:example:ecosystem
-  jsonSchema: vpr:verana:vna-mainnet-1:cs:12345678
+  jsonSchema: vpr:verana:vna-mainnet:cs:12345678
 }
 
 object "Verifiable Trust Credential" as vscred #3fbdb6 {
@@ -582,10 +582,10 @@ This credential provides verifiable evidence of:
   },
 
   "credentialSubject": {
-    "id": "vpr:verana:vna-mainnet-1:cs:12345678",
+    "id": "vpr:verana:vna-mainnet:cs:12345678",
     "type": "JsonSchema",
     "jsonSchema": {
-      "$ref": "vpr:verana:vna-mainnet-1:cs:12345678"
+      "$ref": "vpr:verana:vna-mainnet:cs:12345678"
     },
     "digestSRI": "sha384-ABCSGyugst67rs67rdbugsy0RDdx0YbeV7shwhCS88G8SCXeFq82PafhCeZabcde"
   }
@@ -1085,7 +1085,7 @@ An mdoc Verifiable Trust Credential is a Verifiable Trust Credential issued as a
 
 - [VT-CRED-MDOC-2] An mdoc VTC MUST carry the **Verifiable Trust namespace** `io.verana.vt`, with the element `relatedJsonSchemaCredentialId`, whose value identifies the **VTJSC** issued by the Ecosystem DID for the corresponding `CredentialSchema` — the property that the SD-JWT Type Metadata carries ([VT-CRED-SDJWT-3]) and that the did:web and did:webvh AnonCreds methods carry for the AnonCreds Schema ([VT-CRED-ANON]). The element MUST be disclosed in every presentation, and a relying party MUST request it with every request for the document. The JSON Schema MUST be obtained **through** the VTJSC, from its `credentialSubject.jsonSchema.$ref`, resolved per [WL-VPR] and verified against the VTJSC's `digestSRI`.
 
-- [VT-CRED-MDOC-3] The claims of an mdoc VTC are the data elements of **one namespace per schema**, whose identifier is the `$id` of the schema's JSON Schema (the VPR reference of the `CredentialSchema` entry, `vpr:verana:VPR_CHAIN_ID:cs:VPR_CREDENTIAL_SCHEMA_ID`). The element identifiers are the `credentialSubject` properties of the JSON Schema, except `id`, which is not an mdoc element (an mdoc carries no subject identifier beyond its device key) and is disregarded in the schema's `required` list; the element values are the CBOR encodings of the JSON values, and the constraints of the JSON Schema apply to the decoded values. An issuer MUST NOT place claims of the schema in any other namespace.
+- [VT-CRED-MDOC-3] The claims of an mdoc VTC are the data elements of **one namespace per schema**, whose identifier is the `$id` of the schema's JSON Schema (the VPR reference of the `CredentialSchema` entry, `vpr:verana:VPR_ID:cs:VPR_CREDENTIAL_SCHEMA_ID`). The element identifiers are the `credentialSubject` properties of the JSON Schema, except `id`, which is not an mdoc element (an mdoc carries no subject identifier beyond its device key) and is disregarded in the schema's `required` list; the element values are the CBOR encodings of the JSON values, and the constraints of the JSON Schema apply to the decoded values. An issuer MUST NOT place claims of the schema in any other namespace.
 
 - [VT-CRED-MDOC-4] During trust resolution, the VTJSC referenced under [VT-CRED-MDOC-2] MUST be verified per [TR-3], and the issuer MUST be verified as authorized per [TR-5]: as **currently authorized**, the schema being `NO_DIGEST` in this version ([VT-DECL-ANCHOR-3]). Issuer authorization at credential reception time is enforced by the holder's wallet as specified in [CIT].
 
@@ -1113,7 +1113,7 @@ In CBOR diagnostic notation, the namespaces of an mdoc VTC of the example schema
 
 ```
 {
-  "vpr:verana:vna-mainnet-1:cs:42": {
+  "vpr:verana:vna-mainnet:cs:42": {
     "firstName": "Alice",
     "lastName": "Example",
     "countryOfResidence": "CH"
@@ -1250,11 +1250,11 @@ Credential subject object of schema MUST contain the following attributes:
 
 the resulting `json_schema` attribute will be the following JSON Schema.
 
-- `$id`: `VPR_CHAIN_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its chain id and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
+- `$id`: `VPR_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its identifier (`vpr_id`, fixed at the first genesis of the VPR and distinct from its chain id) and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
 
 ```json
 {
-  "$id": "vpr:verana:VPR_CHAIN_ID:cs:VPR_CREDENTIAL_SCHEMA_ID",
+  "$id": "vpr:verana:VPR_ID:cs:VPR_CREDENTIAL_SCHEMA_ID",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "ServiceCredential",
   "description": "Identifies a Verifiable Service and defines the minimum trust and access requirements required to interact with it.",
@@ -1453,11 +1453,11 @@ A subsidiary is a separate organization, with its own Organization credential. T
 
 The resulting `json_schema` attribute will be the following JSON Schema.
 
-- `$id`: `VPR_CHAIN_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its chain id and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
+- `$id`: `VPR_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its identifier (`vpr_id`, fixed at the first genesis of the VPR and distinct from its chain id) and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
 
 ```json
 {
-  "$id": "vpr:verana:VPR_CHAIN_ID:cs:VPR_CREDENTIAL_SCHEMA_ID",
+  "$id": "vpr:verana:VPR_ID:cs:VPR_CREDENTIAL_SCHEMA_ID",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "OrganizationCredential",
   "description": "Identifies a legal organization that operates one or more Verifiable Services.",
@@ -1833,11 +1833,11 @@ Credential subject object of schema MUST contain the following attributes:
 
 The resulting `json_schema` attribute will be the following JSON Schema.
 
-- `$id`: `VPR_CHAIN_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its chain id and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
+- `$id`: `VPR_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its identifier (`vpr_id`, fixed at the first genesis of the VPR and distinct from its chain id) and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
 
 ```json
 {
-  "$id": "vpr:verana:VPR_CHAIN_ID:cs:VPR_CREDENTIAL_SCHEMA_ID",
+  "$id": "vpr:verana:VPR_ID:cs:VPR_CREDENTIAL_SCHEMA_ID",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "PersonaCredential",
   "description": "Identifies a Persona (human-controlled avatar) that operates one or more Verifiable Services.",
@@ -1926,11 +1926,11 @@ Credential subject object of schema MUST contain the following attributes:
 
 The resulting `json_schema` attribute will be the following JSON Schema.
 
-- `$id`: `VPR_CHAIN_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its chain id and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
+- `$id`: `VPR_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its identifier (`vpr_id`, fixed at the first genesis of the VPR and distinct from its chain id) and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
 
 ```json
 {
-  "$id": "vpr:verana:VPR_CHAIN_ID:cs:VPR_CREDENTIAL_SCHEMA_ID",
+  "$id": "vpr:verana:VPR_ID:cs:VPR_CREDENTIAL_SCHEMA_ID",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "UserAgentCredential",
   "description": "Identifies a User Agent instance and the software version it runs. The issuer identifies the software product line.",
@@ -2011,11 +2011,11 @@ Credential subject object of schema MUST contain the following attributes:
 
 The resulting `json_schema` attribute will be the following JSON Schema.
 
-- `$id`: `VPR_CHAIN_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its chain id and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
+- `$id`: `VPR_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its identifier (`vpr_id`, fixed at the first genesis of the VPR and distinct from its chain id) and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
 
 ```json
 {
-  "$id": "vpr:verana:VPR_CHAIN_ID:cs:VPR_CREDENTIAL_SCHEMA_ID",
+  "$id": "vpr:verana:VPR_ID:cs:VPR_CREDENTIAL_SCHEMA_ID",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "BadgeCredential",
   "description": "Identifies a human, such as an employee or member of the organization that operates a Verifiable Service. The issuer identifies the organization or persona the holder represents.",
@@ -2782,7 +2782,7 @@ A binding maps [VT-PROTO] onto one [[ref: trusted channel protocol]] of [VT-CHAN
 
 ### [WL] ECS Ecosystem whitelists and vpr: scheme resolution
 
-- [WL-VPR] Compliant [[ref: VSs]] and [[ref: VUAs]] MUST maintain a list of VPRs and how to access them: the [[ref: indexer]] endpoints used for trust resolution and the RPC endpoints of the nodes used for transactions. As VPRs are decentralized, this gives the option to the VUA vendor or VS provider to run its own node and indexer and use their endpoints. An identifier of the form `vpr:<network>:<chain id>:...` (a schema reference, [VT-CRED-MDOC-3]) resolves through the whitelist entry whose `scheme` is its prefix `vpr:<network>:<chain id>`, with that entry's indexer; with no such entry it is unresolvable and the verification fails. An indexer serves an exchange record by its `exchange_id` from the event of the transaction ([VT-PRES-VS-6], [CIT-5]); its interface is defined by the Indexer specification ([[ref: indexer]]).
+- [WL-VPR] Compliant [[ref: VSs]] and [[ref: VUAs]] MUST maintain a list of VPRs and how to access them: the [[ref: indexer]] endpoints used for trust resolution and the RPC endpoints of the nodes used for transactions. As VPRs are decentralized, this gives the option to the VUA vendor or VS provider to run its own node and indexer and use their endpoints. An identifier of the form `vpr:<network>:<vpr id>:...` (a schema reference, [VT-CRED-MDOC-3]) resolves through the whitelist entry whose `scheme` is its prefix `vpr:<network>:<vpr id>`, with that entry's indexer; with no such entry it is unresolvable and the verification fails. The `<vpr id>` is the identifier of the VPR (`GlobalVariables.vpr_id` in the VPR specification), fixed at its first genesis: it is not the chain id, and it does not change when the chain is restarted under another chain id, so that the schema references carried by credentials stay valid. An indexer serves an exchange record by its `exchange_id` from the event of the transaction ([VT-PRES-VS-6], [CIT-5]); its interface is defined by the Indexer specification ([[ref: indexer]]).
 
 **Example:**
 
@@ -2791,8 +2791,8 @@ A binding maps [VT-PROTO] onto one [[ref: trusted channel protocol]] of [VT-CHAN
 { 
   "verifiablePublicRegistries": [ 
     { 
-      "id": "vna-mainnet-1",
-      "scheme": "vpr:verana:vna-mainnet-1",
+      "id": "vna-mainnet",
+      "scheme": "vpr:verana:vna-mainnet",
       "indexer": [
         "https://idx-mainnet-node-1/",
         "https://idx-mainnet-node-2/"
@@ -2805,8 +2805,8 @@ A binding maps [VT-PROTO] onto one [[ref: trusted channel protocol]] of [VT-CHAN
       "production": true
     },
     { 
-      "id": "vna-testnet-1",
-      "scheme": "vpr:verana:vna-testnet-1",
+      "id": "vna-testnet",
+      "scheme": "vpr:verana:vna-testnet",
       "indexer": [
         "https://idx-testnet-node-1/",
         "https://idx-testnet-node-2/"
@@ -2832,11 +2832,11 @@ Example:
   "ecsEcosystems": [ 
     { 
       "did": "did:example:ecosystem",
-      "vpr": "vna-mainnet-1"
+      "vpr": "vna-mainnet"
     },
     { 
       "did": "did:example:ecosystem-test",
-      "vpr": "vna-testnet-1"
+      "vpr": "vna-testnet"
     }
   ]
 }
