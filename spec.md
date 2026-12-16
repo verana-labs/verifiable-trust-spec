@@ -2771,7 +2771,7 @@ A binding maps [VT-PROTO] onto one [[ref: trusted channel protocol]] of [VT-CHAN
 
 - [TR-6] Every DID that appears as an issuer of a Verifiable Trust Credential during trust resolution (a VTJSC is a JSON Schema Credential, whose issuer is accepted under [TR-3] and [TR-7]) MUST itself be verified as a **Verifiable Service** conforming to [VS-REQ] at the [[ref: evaluated time]]. The credentials presented by that issuer's DID Document MUST themselves be verified by recursively applying [TR-1] through [TR-6] and [TR-9] through [TR-12].
 
-- [TR-7] The recursion defined in [TR-1] and [TR-6] terminates at the [[ref: Ecosystem DID]], which is the issuer of the VTJSC and the identifier of the [[ref: verifiable service entry]] of the Ecosystem that controls the schema ([TR-3]); the same DID MAY serve several Ecosystems of one corporation. The Ecosystem DID is the trust root: it is accepted under [TR-3], not as a Verifiable Service, and, for the Essential Credential Schemas, only when it is listed in the [WL-ECS] whitelist of the [[ref: resolver]] for the VPR of [WL-VPR]; an essential credential whose ecosystem is not whitelisted fails the resolution.
+- [TR-7] The [[ref: Ecosystem DID]] is the trust root: it is the issuer of the VTJSC and the identifier of the [[ref: verifiable service entry]] of the Ecosystem that controls the schema ([TR-3]); the same DID MAY serve several Ecosystems of one corporation. It is accepted under [TR-3], not as a Verifiable Service, and, for the Essential Credential Schemas, only when it is listed in the [WL-ECS] whitelist of the [[ref: resolver]] for the VPR of [WL-VPR]; an essential credential whose ecosystem is not whitelisted fails the resolution. The recursion through issuers ([TR-6]) ends at a DID already under resolution ([TR-1]).
 
 - [TR-8] If any verification step in [TR-1] through [TR-7], [TR-9], [TR-10], [TR-11] or [TR-12] fails for any credential or DID encountered during trust resolution, the trust resolution MUST be considered failed, and the connection or credential MUST be rejected. A failure on an additional Linked VP ([VS-REQ-5]) on which the trust decision does not rely does not fail the resolution of the DID: that credential is disregarded.
 
@@ -2866,7 +2866,7 @@ Using this indexed data, a relying party (or a wallet acting on its behalf) can 
 
 ### Recursive Resolution Principle
 
-Trust resolution is **recursive** ([TR-1]): every DID encountered is itself resolved, and every issuer is itself verified as a **Verifiable Service** ([TR-6]). The recursion ends at the **Ecosystem DID**, the trust root, which issued the VTJSC ([TR-3], [TR-7], [WL-ECS]). Every credential the trust decision relies on also passes the holder-relationship check of [TR-9].
+Trust resolution is **recursive** ([TR-1]): every DID encountered is itself resolved, and every issuer is itself verified as a **Verifiable Service** ([TR-6]); this recursion through issuers ends at a DID already under resolution ([TR-1]). Every credential leads, through its VTJSC, to the **Ecosystem DID**, the trust root ([TR-3], [TR-7], [WL-ECS]). Every credential the trust decision relies on also passes the holder-relationship check of [TR-9].
 
 Examples below illustrate how trust resolution is performed assuming that all required Verifiable Trust artifacts are already available to the relying party. No assumptions are made about how the data was obtained; only the logical resolution steps are described.
 
