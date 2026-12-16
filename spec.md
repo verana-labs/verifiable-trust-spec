@@ -2517,9 +2517,13 @@ sequenceDiagram
     participant U2 as VUA 2
     U1->>U2: opens the trusted channel
     U2->>U1: request (User Agent schemas)
-    U1->>U2: answer, presentation-request, presentation (its User Agent credential)
+    U1->>U2: answer
+    U2->>U1: presentation-request
+    U1->>U2: presentation (its User Agent credential)
     U1->>U2: request (User Agent schemas)
-    U2->>U1: answer, presentation-request, presentation (its User Agent credential)
+    U2->>U1: answer
+    U1->>U2: presentation-request
+    U2->>U1: presentation (its User Agent credential)
     Note over U1,U2: both verified, else the channel is closed (VUA-CONN-VUA)
 ```
 
