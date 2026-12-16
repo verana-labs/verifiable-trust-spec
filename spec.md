@@ -2216,7 +2216,7 @@ Example:
 
 - [VS-REQ-3] If the issuer of the Service credential of [VS-REQ-2] is the [[ref: VS]] itself, its DID Document MUST also present **exactly one** Verifiable Trust Credential that conforms to [VT-ECS-ORG-CRED-W3C] or [VT-ECS-PERSONA-CRED-W3C], counted as in [VS-REQ-2], and that credential MUST pass trust resolution.
 
-- [VS-REQ-4] If the issuer of the Verifiable Trust Service Essential Credential referenced in [VS-REQ-2] is **not** the [[ref: DID]] of the [[ref: VS]], then the DID Document of the credential issuer MUST present **exactly one** Verifiable Trust Credential that conforms to **either** [VT-ECS-ORG-CRED-W3C] **or** [VT-ECS-PERSONA-CRED-W3C], counted as in [VS-REQ-2], and that credential MUST pass trust resolution; the DID Document of the VS MUST present none. The issuer is a service of the [[ref: controller of the service]]: the issuer's [[ref: verifiable service entry]] and the VS's MUST be owned by the same corporation (`VerifiableService.corporation_id` in the VPR, both entries matched per [TR-10]), which a relying party checks through its indexer; a Service credential issued across corporations is not the service's.
+- [VS-REQ-4] If the issuer of the Service credential of [VS-REQ-2] is **not** the [[ref: DID]] of the [[ref: VS]], then the DID Document of the credential issuer MUST present **exactly one** Verifiable Trust Credential that conforms to **either** [VT-ECS-ORG-CRED-W3C] **or** [VT-ECS-PERSONA-CRED-W3C], counted as in [VS-REQ-2], and that credential MUST pass trust resolution; the DID Document of the VS MUST present none. The issuer is a service of the [[ref: controller of the service]]: the issuer's [[ref: verifiable service entry]] and the VS's MUST be owned by the same corporation (`VerifiableService.corporation_id` in the VPR, both entries matched per [TR-10]), which a relying party checks through its indexer; a Service credential issued across corporations is not the service's.
 
 - [VS-REQ-5] A [[ref: VS]] DID Document MUST present as Linked Verifiable Presentations, as specified in [VT-CRED-W3C-LINKED-VP], the additional Verifiable Trust Credentials the VS holds of schemas declared `PUBLIC` ([VT-DECL-MODE-1]).
 
@@ -2232,7 +2232,7 @@ Example:
 In other words, to qualify as a Verifiable Service:
 
 - the service identifies itself directly, by presenting an Organization or Persona Essential Credential ([VS-REQ-3]); **or**
-- the issuer of its Service Essential Credential, itself a Verifiable Service ([TR-6]), identifies itself, by presenting an Organization or Persona Essential Credential ([VS-REQ-4]).
+- the issuer of its Service credential, itself a Verifiable Service ([TR-6]), identifies itself, by presenting an Organization or Persona Essential Credential ([VS-REQ-4]).
 
 This ensures that every Verifiable Service is ultimately bound to a legally or naturally accountable entity.
 :::
