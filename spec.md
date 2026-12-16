@@ -2389,9 +2389,7 @@ The `MCP` and `A2A` service type strings used above are illustrative. Ecosystems
 
 - [VUA-REQ-2] When a [[ref: VUA]] initiates or accepts a connection with another [[ref: VUA]], the VUA MUST be able to present a [VT-ECS-UA-CRED-ANON] upon request by the peer [[ref: VUA]].
 
-- [VUA-REQ-3] A [[ref: VUA]] MUST verify:
-  - credential issuers when receiving credential offers, and
-  - credential verifiers when receiving presentation requests.  
+- [VUA-REQ-3] A [[ref: VUA]] MUST verify the issuer of a credential it is offered ([CIT-3]) and the verifier of a presentation request it receives ([PRT-3]).
 
 - [VUA-REQ-4] A [[ref: VUA]] MUST implement DIDComm Messaging v2 (any 2.x version) and SHOULD implement every other [[ref: trusted channel protocol]] listed in [VT-CHAN-2], so that it shares at least one with every [[ref: VS]] and every other VUA; its connections are trusted channels ([VT-CHAN]).
 
