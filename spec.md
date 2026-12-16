@@ -2231,8 +2231,8 @@ Example:
 ::: note
 In other words, to qualify as a Verifiable Service:
 
-- the service identifies itself directly, by presenting an Organization or Persona Essential Credential ([VS-REQ-3]); **or**
-- the issuer of its Service credential, itself a Verifiable Service ([TR-6]), identifies itself, by presenting an Organization or Persona Essential Credential ([VS-REQ-4]).
+- the service identifies itself directly, by presenting an Organization or Persona credential ([VS-REQ-3]); **or**
+- the issuer of its Service credential, itself a Verifiable Service ([TR-6]), identifies itself, by presenting an Organization or Persona credential ([VS-REQ-4]).
 
 This ensures that every Verifiable Service is ultimately bound to a legally or naturally accountable entity.
 :::
