@@ -2985,8 +2985,8 @@ sequenceDiagram
     Holder->>Issuer: DIDComm credential offer accepted (exchange_id)
     Issuer->>VPR: RecordCredentialIssuance (exchange_id, credential digest anchored)
     Idx-->>Holder: exchange notification
-    Holder->>Holder: verify anchoring and exchange ([CIT-4], [CIT-5])
     Issuer->>Holder: DIDComm credential issuance
+    Holder->>Holder: verify anchoring and exchange ([CIT-4], [CIT-5])
     Holder->>Holder: update DID Document (linked-vp)
     Holder->>VPR: TriggerResolver
     VPR-->>Idx: TriggerResolver event
