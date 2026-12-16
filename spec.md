@@ -2405,7 +2405,7 @@ These requirements ensure that a Verifiable User Agent can cryptographically pro
 
 ### [CIB] Credential Issuance by
 
-- [CIB-1] A [[ref: VS]] CAN issue [VT-CRED] VT Credentials. A [[ref: VUA]] cannot: an issuer DID must resolve as a Verifiable Service ([TR-6]) and anchor through a `CredentialIssuance` ([CIB-4]), neither of which a VUA instance can do.
+- [CIB-1] A [[ref: VS]] CAN issue [VT-CRED] VT Credentials. A [[ref: VUA]] cannot: an issuer DID must resolve as a Verifiable Service ([TR-6]), which a VUA instance cannot do.
 - [CIB-2] A [[ref: VS]] MUST NOT issue credentials that are not compliant with [VT-CRED].
 - [CIB-3] A [[ref: VS]] MUST NOT issue a credential if it cannot prove it is authorized by the Ecosystem controller of the schema.
 - [CIB-4] The authorization required by [CIB-3] MUST be effective when the credential is issued: for credentials of a schema whose `credential_anchoring` is `DIGEST` or `REVOCABLE_DIGEST` at the effective issuance time, which is the anchoring of the credential's digest ([TR-4], [TR-5]); for credentials of a `NO_DIGEST` schema at issuance, as checked by the holder ([CIT-3]). In particular, a [[ref: VS]] that issues its own Service credential ([VS-REQ-3]) anchors it under its own [[ref: verifiable service entry]] (the Service schema is `OPEN`): no `ISSUER` entry is needed, and the verifiable service entry MUST exist before the Service credential is anchored, since the issuance transaction is sent under it.
