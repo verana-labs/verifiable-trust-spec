@@ -1250,7 +1250,7 @@ Credential subject object of schema MUST contain the following attributes:
 
 the resulting `json_schema` attribute will be the following JSON Schema.
 
-- `$id`: `VPR_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its identifier (`vpr_id`, fixed at the first genesis of the VPR and distinct from its chain id) and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
+- `$id`: `VPR_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its identifier (`vpr_id`, fixed at the first genesis of the VPR and distinct from its chain id) and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<vpr id>:cs:<id>`.
 
 ```json
 {
@@ -1453,7 +1453,7 @@ A subsidiary is a separate organization, with its own Organization credential. T
 
 The resulting `json_schema` attribute will be the following JSON Schema.
 
-- `$id`: `VPR_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its identifier (`vpr_id`, fixed at the first genesis of the VPR and distinct from its chain id) and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
+- `$id`: `VPR_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its identifier (`vpr_id`, fixed at the first genesis of the VPR and distinct from its chain id) and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<vpr id>:cs:<id>`.
 
 ```json
 {
@@ -1833,7 +1833,7 @@ Credential subject object of schema MUST contain the following attributes:
 
 The resulting `json_schema` attribute will be the following JSON Schema.
 
-- `$id`: `VPR_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its identifier (`vpr_id`, fixed at the first genesis of the VPR and distinct from its chain id) and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
+- `$id`: `VPR_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its identifier (`vpr_id`, fixed at the first genesis of the VPR and distinct from its chain id) and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<vpr id>:cs:<id>`.
 
 ```json
 {
@@ -1926,7 +1926,7 @@ Credential subject object of schema MUST contain the following attributes:
 
 The resulting `json_schema` attribute will be the following JSON Schema.
 
-- `$id`: `VPR_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its identifier (`vpr_id`, fixed at the first genesis of the VPR and distinct from its chain id) and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
+- `$id`: `VPR_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its identifier (`vpr_id`, fixed at the first genesis of the VPR and distinct from its chain id) and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<vpr id>:cs:<id>`.
 
 ```json
 {
@@ -2011,7 +2011,7 @@ Credential subject object of schema MUST contain the following attributes:
 
 The resulting `json_schema` attribute will be the following JSON Schema.
 
-- `$id`: `VPR_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its identifier (`vpr_id`, fixed at the first genesis of the VPR and distinct from its chain id) and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<chain id>:cs:<id>`.
+- `$id`: `VPR_ID` and `VPR_CREDENTIAL_SCHEMA_ID` are replaced by the VPR itself when it stores the schema, by its identifier (`vpr_id`, fixed at the first genesis of the VPR and distinct from its chain id) and the id of the created `CredentialSchema` entry ([Create Credential Schema](https://verana-labs.github.io/verifiable-trust-vpr-spec/#mod-cs-msg-1-create-credential-schema)): the `$id` of a stored schema is always `vpr:verana:<vpr id>:cs:<id>`.
 
 ```json
 {
