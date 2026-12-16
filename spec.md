@@ -284,7 +284,7 @@ This reverses the common "connect first, verify later" model of today's internet
 
 *This section is non-normative.*
 
-A Verifiable User Agent (VUA) is software, such as a browser, app, or wallet, designed to connect with Verifiable Services (VS) and other VUAs. When establishing connections, a VUA verifies the identity and trustworthiness of its peers and connects to verified VS or VUA peers only ([VUA-REQ]).
+A Verifiable User Agent (VUA) is software, such as a browser, app, or wallet, designed to connect with Verifiable Services (VS) and other VUAs. When establishing connections, a VUA verifies the identity and trustworthiness of its peers and connects to verified VS or VUA peers only ([VUA-CONN-VS], [VUA-CONN-VUA]).
 
 It does so by trust resolution ([TR]):
 
