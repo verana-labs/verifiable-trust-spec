@@ -103,7 +103,7 @@ The key words MAY, MUST, MUST NOT, OPTIONAL, RECOMMENDED, REQUIRED, SHOULD, and 
 ~ As in the VPR: a [[ref: verifiable service entry]] taking part in a [[ref: credential schema]] in a role, the triple (`vs_id`, `schema_id`, `role`) whose `ParticipationTrustDeposit` an ecosystem can slash or exclude ([TR-12]).
 
 [[def: presentable credential, presentable credentials]]:
-~ A credential that its holder's own [[ref: trust resolution]] accepts at the time the holder answers a request ([VT-PRES-VS-4]): not expired, not revoked, its `HOLDER` entry [[ref: recognized]] when the schema requires one ([TR-9]), and its issuer currently authorized under a `NO_DIGEST` schema ([TR-5]). Not to be confused with the VPR's *active*, which is a state of an `Accreditation` entry.
+~ A credential that its holder's own [[ref: trust resolution]] accepts at the time the holder answers a request ([VT-PRES-VS-4]): not expired, not revoked, its `HOLDER` entry [[ref: recognized]] when the schema requires one ([TR-9]), its issuer a Verifiable Service and not excluded ([TR-6], [TR-12]) and, under a `NO_DIGEST` schema, currently authorized ([TR-5]). Not to be confused with the VPR's *active*, which is a state of an `Accreditation` entry.
 
 [[def: proof of trust]]:
 ~ Visual representation using [[ref: essential credential schemas]] of a [[ref: trust resolution]] process of a [[ref: Verifiable Service]], for identifying the [[ref: VS]], its owner, and the [[ref: issuer]] of the verifiable credential of its owner.
