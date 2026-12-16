@@ -2224,7 +2224,7 @@ Example:
 
 - [VS-REQ-8] A [[ref: VS]] MUST verify every peer before providing it a service, outside the issuance exemptions of [VS-CONN-VS] and [VS-CONN-VUA], whichever party initiated the connection: a service per [VS-CONN-VS] when it receives the connection and per [VS-SVC-4] when it initiates it, and a User Agent per [VS-CONN-VUA], by requesting and verifying its User Agent credential. What a VS makes available at the one-way level of [VS-SVC] (public content, and the protocol endpoints of [VS-SVC-8]), without identifying its peer, is not a service provided to a peer in the sense of this rule.
 
-- [VS-REQ-9] A party that verifies that a DID is a Verifiable Service, as [TR-6], [VS-SVC-4], [VS-CONN-VS] and [VS-CONN-VUA] require, verifies [VS-REQ-1] to [VS-REQ-4]. [VS-REQ-5], [VS-REQ-7] and [VS-REQ-8] are duties of the service, which a third party does not verify.
+- [VS-REQ-9] A party that verifies that a DID is a Verifiable Service, as [TR-6], [VS-SVC-4], [VS-CONN-VS] and [VUA-CONN-VS] require, verifies [VS-REQ-1] to [VS-REQ-4]. [VS-REQ-5], [VS-REQ-7] and [VS-REQ-8] are duties of the service, which a third party does not verify.
 
 > **Note (non-normative).** To renew or replace its Service, Organization or Persona credential, a VS replaces the former credential by the new one in its DID Document in one change, once the new one is valid and before the former one expires, and submits TriggerResolver ([VS-REQ-7]).
 
