@@ -202,7 +202,7 @@
           "type": "string",
           "pattern": "^[0-9A-Z]{18}[0-9]{2}$"
         },
-        "validationSource": {
+        "evidenceBasis": {
           "type": "string",
           "enum": [
             "AUTHORITATIVE_SOURCE",
@@ -223,7 +223,7 @@
         "registrationAuthorityId",
         "legalJurisdiction",
         "legalAddress",
-        "validationSource"
+        "evidenceBasis"
       ],
       "allOf": [
         {
@@ -343,7 +343,7 @@
           },
           "then": {
             "properties": {
-              "validationSource": {
+              "evidenceBasis": {
                 "const": "OTHER_EVIDENCE"
               }
             }

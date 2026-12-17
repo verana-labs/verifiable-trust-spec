@@ -1216,7 +1216,7 @@ To verify that a `CredentialSchema` entry in a VPR is an Essential Credential Sc
 | Schema | Digest |
 |---|---|
 | ServiceCredential | `sha384-0v+BAFGpnBX/RVqH9dUlMglxMrD4AKy4qUtb1lMN4iW9I2gO7XjcUfmGOf0oInP3` |
-| OrganizationCredential | `sha384-az2NkGo4uyXaAtjVmiSg4KQDpoP29pZpeRtrpxVRlQfnCPlbuqOa0sQGXFxFCR42` |
+| OrganizationCredential | `sha384-ctSGmgXm1D9k/Xf38JHQGBjoH/7UGfJ7+FFr5qIOtuEqVU1aVdAiK1ngfY7iIxJq` |
 | PersonaCredential | `sha384-upB036Jcqw2Z50NlVK7XqwjjnH7G+R53ilCdmhKv4YdA5ZBy6wygjBwkj4v/2ZV+` |
 | UserAgentCredential | `sha384-rIWkh3zBD1Ak7CNGpAwZ/ONSmf+ywOYSF3H60ULc9/a1ZYKv6EqiQMJ2dm8dOfjm` |
 | BadgeCredential | `sha384-PL0E06WW9ZsJUZh5BJDeJFUY6qSGyl9wG047XiAFGrxxSHorE2e+c7qyrNzbRqce` |
@@ -1410,7 +1410,7 @@ Credential subject object of schema MUST contain the following attributes:
 
 - `lei` (string) (*optional*): Legal Entity Identifier (LEI, ISO 17442) of the organization, when it has one.  
   Pattern: `^[0-9A-Z]{18}[0-9]{2}$`.
-- `validationSource` (string) (*mandatory*): what the issuer relied on for the attributes of this credential, and so what a verifier can rely on.  
+- `evidenceBasis` (string) (*mandatory*): what the issuer relied on for the attributes of this credential, and so what a verifier can rely on.  
   Allowed values:
   - `AUTHORITATIVE_SOURCE`: the issuer is itself the authoritative source: the registration authority designated by `registrationAuthorityId` (and by `otherRegistrationAuthorityId` when the code is `RA888888`), and the attributes are those its own register holds. MUST NOT be used by any other issuer, nor when `registrationAuthorityId` is `RA999999`.
   - `VERIFIED_AGAINST_SOURCE`: the issuer is not that registration authority; it verified the attributes against the authoritative source, the register designated by `registrationAuthorityId`. MUST NOT be used when `registrationAuthorityId` is `RA999999`.
@@ -1422,7 +1422,7 @@ Credential subject object of schema MUST contain the following attributes:
 **Organization key:**
 
 - The **organization key** of an Organization credential is the pair (`registrationAuthorityId`, `registrationAuthorityEntityId`), completed by `otherRegistrationAuthorityId` when `registrationAuthorityId` is `RA888888`. A credential that carries no `registrationAuthorityEntityId`, because the organization is entered in no register (`RA999999`) or because its register assigns no identifier, has no organization key.
-- Two Organization credentials that carry the same organization key identify the same organization, whatever their subjects and their other attributes. `legalJurisdiction`, `entityCategory`, `entityLegalFormCode`, `otherLegalForm` and `otherRegistrations` are not part of the key: a difference in one of them between two credentials of the same key is an inconsistency between these credentials, and does not make two organizations. `validationSource` is not part of the key either, and a difference in it is no inconsistency: a registration authority and another issuer can each issue a credential for the same organization.
+- Two Organization credentials that carry the same organization key identify the same organization, whatever their subjects and their other attributes. `legalJurisdiction`, `entityCategory`, `entityLegalFormCode`, `otherLegalForm` and `otherRegistrations` are not part of the key: a difference in one of them between two credentials of the same key is an inconsistency between these credentials, and does not make two organizations. `evidenceBasis` is not part of the key either, and a difference in it is no inconsistency: a registration authority and another issuer can each issue a credential for the same organization.
 - Two Organization credentials that have no organization key identify the same organization when they carry the same `lei`, or, when they carry none, when they have the same subject.
 - The registrations of `otherRegistrations` inform a verifier and help it find an organization ([VT-PRES-VS-1]). They do not identify it: two credentials are never held to identify the same organization, or two organizations, because of them.
 - Unless the ecosystem governance framework defines otherwise, the issuer writes `registrationAuthorityEntityId`, in the key and in `otherRegistrations`, as the register writes it, and two values are compared as strings after Unicode NFC normalization: no other character is removed or folded, since what separates two identifiers differs from one register to another.
@@ -1439,9 +1439,9 @@ An issuer MUST verify, before it issues an Organization credential, that:
 - each identifier of `otherRegistrations` is one that its register makes public. An Organization credential is published, so an identifier in it is disclosed to everyone, for as long as copies of the credential exist: an identifier that the register keeps confidential, such as a tax number that is also the personal identifier of a natural person, MUST NOT be included.
 - `entityLegalFormCode`, when present, is a code the list gives for that jurisdiction, or one of the two reserved codes.
 - `lei`, when present, has valid check digits (ISO 7064 MOD 97-10), and its LEI record carries the same registration authority and the same identifier in it.
-- `validationSource` says what it relied on: `AUTHORITATIVE_SOURCE` only when it is itself the registration authority designated in the credential and the attributes are those of its register at the time of issuance; `VERIFIED_AGAINST_SOURCE` only when it verified `legalName`, `registrationAuthorityEntityId`, `legalJurisdiction`, the legal form and `legalAddress` against that register for this issuance.
+- `evidenceBasis` says what it relied on: `AUTHORITATIVE_SOURCE` only when it is itself the registration authority designated in the credential and the attributes are those of its register at the time of issuance; `VERIFIED_AGAINST_SOURCE` only when it verified `legalName`, `registrationAuthorityEntityId`, `legalJurisdiction`, the legal form and `legalAddress` against that register for this issuance.
 
-The ecosystem governance framework states which values of `validationSource` an accredited issuer may use, and how the ecosystem verifies, when it accredits an issuer, the registers for which that issuer is the registration authority and may use `AUTHORITATIVE_SOURCE`.
+The ecosystem governance framework states which values of `evidenceBasis` an accredited issuer may use, and how the ecosystem verifies, when it accredits an issuer, the registers for which that issuer is the registration authority and may use `AUTHORITATIVE_SOURCE`.
 
 When a later version of the list includes a register for which an issuer used `RA888888`, the issuer MUST use the code of the register in the credentials it issues from then on, in the organization key and in `otherRegistrations`. It MUST re-issue with that code, without waiting for their expiry, the credentials that carry `RA888888` for that register in their organization key: until then the same organization has two organization keys. A credential that carries it only in an object of `otherRegistrations` need not be issued again: these objects are not part of the key, so the former code makes no second organization.
 
@@ -1454,10 +1454,10 @@ A subsidiary is a separate organization, with its own Organization credential. T
 **Implementation notes (non-normative):**
 
 - `credentialSubject.id` (the DID) is the **sole authoritative identifier** for trust resolution within the Verifiable Trust system. The organization key tells which legal entity stands behind a DID, and that several DIDs belong to the same one.
-- The attributes are statements of the issuer of the credential, an accredited issuer of the ECS ecosystem: a verifier relies on them to the extent it trusts that ecosystem. They are statements of the registration authority only when it is itself the issuer (`validationSource` is `AUTHORITATIVE_SOURCE`), which a verifier accepts on the same ground as the rest. They are never statements of GLEIF, and an `lei` is authoritative only through a credential issued under its own governance framework (e.g., vLEI).
+- The attributes are statements of the issuer of the credential, an accredited issuer of the ECS ecosystem: a verifier relies on them to the extent it trusts that ecosystem. They are statements of the registration authority only when it is itself the issuer (`evidenceBasis` is `AUTHORITATIVE_SOURCE`), which a verifier accepts on the same ground as the rest. They are never statements of GLEIF, and an `lei` is authoritative only through a credential issued under its own governance framework (e.g., vLEI).
 - `otherRegistrations` follows the `OtherValidationAuthorities` element of an LEI record, which lists further authorities and local identifiers next to the main one, and lets an authority appear more than once when it gives an entity several identifiers: a register that gives an organization its own registration number and also records it under a national tax number, for example. The meaning differs. In an LEI record, that element belongs to the registration details, not to the reference data of the entity, and lists the sources the LEI issuer used to validate that data. Here each object is a register in which the organization is entered.
 - Trusts, funds and international organizations are common cases of organizations entered in no register (`RA999999`). LEI records write the jurisdiction of an international organization as `UN` (the United Nations, its specialized agencies and affiliated organizations), `EU` (an organization established by a treaty signed by all the members of the European Union and no other country) or `XX` (every other case), and its legal form as the reserved code `9999` with the name of the founding treaty as text.
-- The LEI Common Data File format names these attributes `LegalName`, `RegistrationAuthorityID`, `OtherRegistrationAuthorityID`, `RegistrationAuthorityEntityID`, `LegalJurisdiction`, `EntityCategory`, `EntityLegalFormCode`, `OtherLegalForm`, `LegalAddress` and `LEI`. It names the list of `otherRegistrations` `OtherValidationAuthorities`, and the three attributes of an object `ValidationAuthorityID`, `OtherValidationAuthorityID` and `ValidationAuthorityEntityID`.
+- The LEI Common Data File format names these attributes `LegalName`, `RegistrationAuthorityID`, `OtherRegistrationAuthorityID`, `RegistrationAuthorityEntityID`, `LegalJurisdiction`, `EntityCategory`, `EntityLegalFormCode`, `OtherLegalForm`, `LegalAddress` and `LEI`. It names the list of `otherRegistrations` `OtherValidationAuthorities`, and the three attributes of an object `ValidationAuthorityID`, `OtherValidationAuthorityID` and `ValidationAuthorityEntityID`. `evidenceBasis` has no counterpart in that format: it is not the `ValidationSources` element of an LEI record, which grades how far the LEI issuer corroborated the record against its sources.
 
 The resulting `json_schema` attribute will be the following JSON Schema.
 
@@ -1668,7 +1668,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
           "type": "string",
           "pattern": "^[0-9A-Z]{18}[0-9]{2}$"
         },
-        "validationSource": {
+        "evidenceBasis": {
           "type": "string",
           "enum": [
             "AUTHORITATIVE_SOURCE",
@@ -1689,7 +1689,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
         "registrationAuthorityId",
         "legalJurisdiction",
         "legalAddress",
-        "validationSource"
+        "evidenceBasis"
       ],
       "allOf": [
         {
@@ -1809,7 +1809,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
           },
           "then": {
             "properties": {
-              "validationSource": {
+              "evidenceBasis": {
                 "const": "OTHER_EVIDENCE"
               }
             }
