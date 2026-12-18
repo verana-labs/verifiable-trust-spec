@@ -202,6 +202,14 @@
           "type": "string",
           "pattern": "^[0-9A-Z]{18}[0-9]{2}$"
         },
+        "evidenceBasis": {
+          "type": "string",
+          "enum": [
+            "AUTHORITATIVE_SOURCE",
+            "VERIFIED_AGAINST_SOURCE",
+            "OTHER_EVIDENCE"
+          ]
+        },
         "onboardingSummaryDigestSri": {
           "type": "string",
           "maxLength": 256
@@ -214,7 +222,8 @@
         "logoDigestSri",
         "registrationAuthorityId",
         "legalJurisdiction",
-        "legalAddress"
+        "legalAddress",
+        "evidenceBasis"
       ],
       "allOf": [
         {
@@ -317,6 +326,25 @@
                 "not": {
                   "const": "RA999999"
                 }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "registrationAuthorityId": {
+                "const": "RA999999"
+              }
+            },
+            "required": [
+              "registrationAuthorityId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidenceBasis": {
+                "const": "OTHER_EVIDENCE"
               }
             }
           }
