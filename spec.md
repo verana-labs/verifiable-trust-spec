@@ -2774,7 +2774,7 @@ The chain and the status lists are the source of truth on the state of a credent
 
 ### [VT-BIND] Bindings
 
-A binding maps [VT-PROTO] onto one [[ref: trusted channel protocol]] of [VT-CHAN-2]; adding a protocol to the list adds a binding. A binding is a separate document, not a part of this specification. The binding for DIDComm Messaging v2 is the [Verifiable Trust DIDComm v2 Binding (vt-flow 2.0)](https://verana-labs.github.io/verifiable-trust-spec/bindings/didcomm-v2/).
+A binding maps [VT-PROTO] onto one [[ref: trusted channel protocol]] of [VT-CHAN-2]; adding a protocol to the list adds a binding. A binding is a separate document, not a part of this specification. The binding for DIDComm Messaging v2 is the [Verifiable Trust DIDComm v2 Binding (vt-flow 2.0)](https://verana-labs.github.io/verifiable-trust-spec/bindings/v5/didcomm-v2/).
 
 - [VT-BIND-1] **Content.** A binding specifies:
   1. the DID Document service type, and how a channel is opened from the DID;

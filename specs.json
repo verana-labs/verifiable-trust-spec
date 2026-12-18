@@ -17,11 +17,11 @@
       },
       {
         "title": "Verifiable Trust DIDComm v2 Binding (vt-flow 2.0)",
-        "spec_directory": "./bindings/didcomm-v2",
-        "logo": "../../img/verana-foundation-logo.svg",
+        "spec_directory": "./bindings/v5/didcomm-v2",
+        "logo": "../../../img/verana-foundation-logo.svg",
         "logo_link": "https://veranafoundation.org",
         "assets": [
-          { "path": "../../custom-assets/logo.css" }
+          { "path": "../../../custom-assets/logo.css" }
         ],
         "source": {
           "host": "github",

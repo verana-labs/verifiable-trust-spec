@@ -29,7 +29,7 @@ A binding maps the Verifiable Trust Protocol ([VT-PROTO]) onto one trusted chann
 
 | Binding | Source | Page |
 | --- | --- | --- |
-| DIDComm v2 (vt-flow 2.0), draft | [bindings/didcomm-v2/spec.md](bindings/didcomm-v2/spec.md) | `/bindings/didcomm-v2/` |
+| DIDComm v2 (vt-flow 2.0), draft | [bindings/v5/didcomm-v2/spec.md](bindings/v5/didcomm-v2/spec.md) | `/bindings/v5/didcomm-v2/` |
 
 [.github/CODEOWNERS](.github/CODEOWNERS) lists the frozen versions. A pull
 request that changes a frozen version needs a review from an owner of that

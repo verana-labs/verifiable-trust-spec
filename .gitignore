@@ -7,5 +7,5 @@ node_modules
 /build/
 /versions/*/index.html
 /versions/*/assets/
-/bindings/*/index.html
-/bindings/*/assets/
+/bindings/*/*/index.html
+/bindings/*/*/assets/
