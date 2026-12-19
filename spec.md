@@ -1223,6 +1223,8 @@ To verify that a `CredentialSchema` entry in a VPR is an Essential Credential Sc
 
 The `$id` property is excluded because it contains the VPR-specific schema identifier, which varies across deployments. The remaining schema content is identical for all conforming ECS Ecosystems.
 
+These reference values are those of the v5 generation of this specification: once v5 is stable, they do not change until v6. A `CredentialSchema` entry whose digest is none of them is not an Essential Credential Schema.
+
 #### [ECS-SERVICE] Service Credential JSON Schema
 
 Used to identify Verifiable Services.
