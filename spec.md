@@ -2890,7 +2890,7 @@ Example:
 
 *This section is non-normative.*
 
-Trust resolution in the Verifiable Trust ecosystem is performed **outside the VPR itself** and relies on auxiliary services (indexers, crawlers, resolvers) that continuously crawl, cache, and index public Verifiable Trust artifacts.
+Trust resolution in the Verifiable Trust ecosystem is performed **outside the VPR itself** and relies on auxiliary services (indexers, resolvers) that fetch, cache and index public Verifiable Trust artifacts when the VPR signals a change ([VS-REQ-7]).
 
 These services do **not create trust**; they merely **make trust resolvable**. All trust decisions remain cryptographically verifiable and independently reproducible by relying parties.
 
@@ -3010,7 +3010,7 @@ This example shows the action sequence for a holder [[ref: VS]] obtaining a publ
 
 7. **Holder triggers the resolver.** As soon as the updated DID Document is updated, the holder VS submits `TriggerResolver` (`MOD-AC-MSG-15`) for its [[ref: verifiable service entry]] (`vs_id`). The VS signs with its VS account (`delegate = holder.vs_account`, for `corporation = holder.corporation`), the VS account path of `MOD-AC-MSG-15`. The Msg makes no on-chain state change; it only emits an event.
 
-8. **Trust resolution.** The [[ref: VPR]] resolver pipeline observes the `TriggerResolver` event, and trigger the resolver module that fetches the latest holder DID Document, validates each linked-vp credential per [TR], and records the holder DID's trust state. Subsequent queries to the resolver return `trustStatus = TRUSTED` for the holder DID.
+8. **Trust resolution.** The [[ref: VPR]] resolver pipeline observes the `TriggerResolver` event, and trigger the resolver module that fetches the latest holder DID Document, validates each linked-vp credential per [TR], and records the holder DID's trust state. Subsequent queries to the resolver return the holder DID as trusted.
 
 ```mermaid
 sequenceDiagram
@@ -3034,7 +3034,7 @@ sequenceDiagram
     Holder->>Holder: update DID Document (linked-vp)
     Holder->>VPR: TriggerResolver
     VPR-->>Idx: TriggerResolver event
-    Idx->>Idx: re-resolve holder DID -> TRUSTED
+    Idx->>Idx: re-resolve holder DID -> trusted
 ```
 
 ### Example 2 — Revoking a public credential
