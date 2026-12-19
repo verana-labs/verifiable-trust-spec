@@ -2787,7 +2787,7 @@ A binding maps [VT-PROTO] onto one [[ref: trusted channel protocol]] of [VT-CHAN
 - [TR-1] Trust resolution MUST be **recursive**. When a [[ref: VS]] or a [[ref: VUA]] encounters a DID during trust resolution — whether as a credential issuer, a service owner, or a credential subject — it MUST resolve that DID and verify its associated credentials using the same trust resolution process. A DID already under resolution in the current run is not resolved again: the resolver treats it as being established and continues, and the outcome of the run applies to it (a service that issues its own Service credential, an issuer that issues its own Organization or Persona credential, or two parties issuing each other's credentials, is the normal case, not a loop).
 
 - [TR-2] Every Verifiable Trust Credential encountered during trust resolution MUST be verified as follows:
-  - For W3C VTCs ([VT-CRED-W3C]): verify the credential signature using the issuer's DID Document.
+  - For W3C VTCs ([VT-CRED-W3C]): verify the credential signature using the issuer's DID Document, and apply `validFrom` and `validUntil`: a credential is not valid before `validFrom` nor at or after `validUntil` at the [[ref: evaluated time]].
   - For AnonCreds VTCs ([VT-CRED-ANON]): verify the zero-knowledge proof using the issuer's Credential Definition.
   - For SD-JWT VTCs ([VT-CRED-SDJWT]): verify the issuer-signed JWT with the issuer key determined per [VT-CRED-SDJWT-6], and verify the Key Binding JWT against the `cnf` claim.
   - For mdoc VTCs ([VT-CRED-MDOC]): verify `issuerAuth` with the issuer key determined per [VT-CRED-MDOC-5], and verify `deviceAuth` and the disclosed elements per [VT-CRED-MDOC-6].
