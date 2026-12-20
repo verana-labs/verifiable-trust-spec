@@ -1215,11 +1215,11 @@ To verify that a `CredentialSchema` entry in a VPR is an Essential Credential Sc
 
 | Schema | Digest |
 |---|---|
-| ServiceCredential | `sha384-0v+BAFGpnBX/RVqH9dUlMglxMrD4AKy4qUtb1lMN4iW9I2gO7XjcUfmGOf0oInP3` |
-| OrganizationCredential | `sha384-ctSGmgXm1D9k/Xf38JHQGBjoH/7UGfJ7+FFr5qIOtuEqVU1aVdAiK1ngfY7iIxJq` |
-| PersonaCredential | `sha384-upB036Jcqw2Z50NlVK7XqwjjnH7G+R53ilCdmhKv4YdA5ZBy6wygjBwkj4v/2ZV+` |
+| ServiceCredential | `sha384-ITyuwDCaE8sGmfHfB7/yLl/Z3HrXJDd/KRTx/xma8drCRiojlAIlXmIPx3434Tjn` |
+| OrganizationCredential | `sha384-77HuX8eBpjHa++df+83wrJ64rpdBQpx6goEWAc3woSfgMfhwUsNABtyoW4zsAwhO` |
+| PersonaCredential | `sha384-KZJ0/QmMpuTkQq3EzOdh+I2jqL/UowT6pEnimiJOC23wko1i4RbG99fI+wEAogFd` |
 | UserAgentCredential | `sha384-rIWkh3zBD1Ak7CNGpAwZ/ONSmf+ywOYSF3H60ULc9/a1ZYKv6EqiQMJ2dm8dOfjm` |
-| BadgeCredential | `sha384-PL0E06WW9ZsJUZh5BJDeJFUY6qSGyl9wG047XiAFGrxxSHorE2e+c7qyrNzbRqce` |
+| BadgeCredential | `sha384-r0nMakkDsSQ/BWKTVxiNFdw9ewPZ5gWjGqruVqfGE+u1pzOVSmARuDpBRjQI37ao` |
 
 The `$id` property is excluded because it contains the VPR-specific schema identifier, which varies across deployments. The remaining schema content is identical for all conforming ECS Ecosystems.
 
@@ -1265,7 +1265,7 @@ the resulting `json_schema` attribute will be the following JSON Schema.
       "properties": {
         "id": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$",
           "maxLength": 2048
         },
         "name": {
@@ -1289,7 +1289,7 @@ the resulting `json_schema` attribute will be the following JSON Schema.
         },
         "logoUri": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$",
           "maxLength": 4096
         },
         "logoDigestSri": {
@@ -1303,7 +1303,7 @@ the resulting `json_schema` attribute will be the following JSON Schema.
         },
         "termsAndConditionsUri": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$",
           "maxLength": 4096
         },
         "termsAndConditionsDigestSri": {
@@ -1312,7 +1312,7 @@ the resulting `json_schema` attribute will be the following JSON Schema.
         },
         "privacyPolicyUri": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$",
           "maxLength": 4096
         },
         "privacyPolicyDigestSri": {
@@ -1476,7 +1476,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
       "properties": {
         "id": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$",
           "maxLength": 2048
         },
         "legalName": {
@@ -1487,7 +1487,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
         },
         "logoUri": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$",
           "maxLength": 4096
         },
         "logoDigestSri": {
@@ -1884,7 +1884,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
       "properties": {
         "id": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$",
           "maxLength": 2048
         },
         "name": {
@@ -1904,7 +1904,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
         },
         "avatarUri": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$",
           "maxLength": 4096
         },
         "avatarDigestSri": {
@@ -2087,7 +2087,6 @@ The resulting `json_schema` attribute will be the following JSON Schema.
         },
         "email": {
           "type": "string",
-          "format": "email",
           "pattern": "^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$",
           "maxLength": 254
         },

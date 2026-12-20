@@ -10,7 +10,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$",
           "maxLength": 2048
         },
         "name": {
@@ -33,7 +33,7 @@
         },
         "avatarUri": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$",
           "maxLength": 4096
         },
         "avatarDigestSri": {
