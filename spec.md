@@ -2811,7 +2811,7 @@ A binding maps [VT-PROTO] onto one [[ref: trusted channel protocol]] of [VT-CHAN
 
 - [TR-6] Every DID that appears as an issuer of a Verifiable Trust Credential during trust resolution (a VTJSC is a JSON Schema Credential, whose issuer is accepted under [TR-3] and [TR-7]) MUST itself be verified as a **Verifiable Service** conforming to [VS-REQ] at the [[ref: evaluated time]]. The credentials presented by that issuer's DID Document MUST themselves be verified by recursively applying [TR-1] through [TR-6] and [TR-9] through [TR-12]. A service MAY issue its own Organization or Persona credential: as its issuer it is a DID already under resolution ([TR-1]), and its authorization to issue it is verified like that of any issuer ([TR-5]). An issuer DID that is a former identifier of its [[ref: verifiable service entry]] ([TR-10]), other than an identifier of the [[ref: verifiable service entry]] under resolution ([TR-1]), is verified through the entry's current identifier.
 
-- [TR-7] The [[ref: Ecosystem DID]] is the trust root: it is the issuer of the VTJSC and the identifier of the [[ref: verifiable service entry]] of the Ecosystem that controls the schema ([TR-3]); the same DID MAY serve several Ecosystems of one corporation. It is accepted under [TR-3], not as a Verifiable Service, and, for the Essential Credential Schemas, only when it is listed in the [WL-ECS] whitelist of the [[ref: resolver]] for the VPR of [WL-VPR]; an essential credential whose ecosystem is not whitelisted fails the resolution. The recursion through issuers ([TR-6]) ends at a DID already under resolution ([TR-1]).
+- [TR-7] The [[ref: Ecosystem DID]] is the trust root: it is the issuer of the VTJSC and the identifier of the [[ref: verifiable service entry]] of the Ecosystem that controls the schema ([TR-3]); the same DID MAY serve several Ecosystems of one corporation. It is accepted under [TR-3], not as a Verifiable Service, and, for the Essential Credential Schemas, only when that Ecosystem is listed in the [WL-ECS] whitelist of the [[ref: resolver]] for the VPR of [WL-VPR]; an essential credential whose ecosystem is not whitelisted fails the resolution. The recursion through issuers ([TR-6]) ends at a DID already under resolution ([TR-1]).
 
 - [TR-8] If any verification step in [TR-1] through [TR-7], [TR-9], [TR-10], [TR-11] or [TR-12] fails for any credential or DID encountered during trust resolution, the trust resolution MUST be considered failed, and the connection or credential MUST be rejected. A failure on an additional Linked VP ([VS-REQ-5]) on which the trust decision does not rely does not fail the resolution of the DID: that credential is disregarded.
 
@@ -2866,7 +2866,7 @@ A binding maps [VT-PROTO] onto one [[ref: trusted channel protocol]] of [VT-CHAN
 }
 ```
 
-- [WL-ECS]: Compliant [[ref: VSs]] and [[ref: VUAs]] MUST maintain a list of DIDs of Ecosystems they trust for providing essential credential schemas. A listed DID stands for every Ecosystem it is the [[ref: Ecosystem DID]] of: all of them are controlled by the same corporation, and the list cannot accept one and refuse another. Since an ECS Ecosystem may provide only some of them ([ECS-EC]), the list SHOULD cover the five essential credential schemas, [ECS-SERVICE], [ECS-ORG], [ECS-PERSONA], [ECS-UA] and [ECS-BADGE], each provided by at least one listed Ecosystem: an essential credential whose schema no listed Ecosystem provides fails the resolution ([TR-7]), so a list without the Service schema, or without both the Organization and Persona schemas, resolves no [[ref: VS]] ([VS-REQ-2] to [VS-REQ-4]), and a list without the User Agent schema admits no User Agent ([VS-CONN-VUA], [VUA-CONN-VUA]). Trust resolution does not verify that a listed Ecosystem configures its essential schemas as [VT-ECS-JSON-SCHEMA-VPR-CONFIG] requires, nor that it provides at most one entry per essential schema ([ECS-EC]): a party lists an Ecosystem only if it does.
+- [WL-ECS]: Compliant [[ref: VSs]] and [[ref: VUAs]] MUST maintain a list of the Ecosystems they trust for providing essential credential schemas, each named by its VPR ([WL-VPR]) and its `Ecosystem` id in that VPR, not by its DID: the id never changes, while the [[ref: Ecosystem DID]] can be rotated. An Ecosystem that is not listed is not trusted, whoever controls it. Since an ECS Ecosystem may provide only some of them ([ECS-EC]), the list SHOULD cover the five essential credential schemas, [ECS-SERVICE], [ECS-ORG], [ECS-PERSONA], [ECS-UA] and [ECS-BADGE], each provided by at least one listed Ecosystem: an essential credential whose schema no listed Ecosystem provides fails the resolution ([TR-7]), so a list without the Service schema, or without both the Organization and Persona schemas, resolves no [[ref: VS]] ([VS-REQ-2] to [VS-REQ-4]), and a list without the User Agent schema admits no User Agent ([VS-CONN-VUA], [VUA-CONN-VUA]). Trust resolution does not verify that a listed Ecosystem configures its essential schemas as [VT-ECS-JSON-SCHEMA-VPR-CONFIG] requires, nor that it provides at most one entry per essential schema ([ECS-EC]): a party lists an Ecosystem only if it does.
 
 Example:
 
@@ -2875,12 +2875,12 @@ Example:
 { 
   "ecsEcosystems": [ 
     { 
-      "did": "did:example:ecosystem",
-      "vpr": "vna-mainnet"
+      "vpr": "vna-mainnet",
+      "ecosystemId": "1"
     },
     { 
-      "did": "did:example:ecosystem-test",
-      "vpr": "vna-testnet"
+      "vpr": "vna-testnet",
+      "ecosystemId": "3"
     }
   ]
 }
