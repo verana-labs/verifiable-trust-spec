@@ -132,6 +132,7 @@ For an onboarding process, each party is in one of these states:
 For an issuance:
 
 - **requested**: the `issuance-request` is sent or received;
+- **information-requested**: an `information-request` of the issuer is outstanding ([VT-PROTO-ISS-1]);
 - **offered**: the Issue Credential 2.0 thread is open, until `request-credential`;
 - **recording**: `request-credential` is sent or received and `exchange_required` is true, until `exchange-recorded`;
 - **done**: `issue-credential` is received and checked ([VT-PROTO-ISS-4]), or the exchange is refused.
@@ -185,7 +186,7 @@ For a presentation request:
 - [VTB-DC-MSG-1] **Type identifiers.** The type of a `vt-flow` message is `https://didcomm.org/vt-flow/2.0/<name>`, where `<name>` is the name that [VT-PROTO] gives to the message.
 - [VTB-DC-MSG-2] **Encoding.** The fields of a `vt-flow` message are the members of its `body`, with the names and the JSON types that this section gives. A boolean is a JSON boolean. A UUID, a DID, a text, a digest, a transaction hash, a VTJSC identifier (the `id` of the VTJSC, a URL, [VT-JSON-SCHEMA-CRED-W3C]) and an accreditation identifier are JSON strings. A date is a JSON string in the `date-time` format of [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339). A party MUST ignore a member of `body` that it does not know ([VT-PROTO-1]).
 - [VTB-DC-MSG-3] **Headers.** Every message carries `id`, `type`, `from`, `to` and `created_time`. A message MAY carry `expires_time`. The thread headers follow [VTB-DC-THREAD].
-- [VTB-DC-MSG-4] **Attachments.** Documents and presentations given as `proofs` are entries of `attachments`. Each entry MUST carry `id` and `media_type`, and MUST carry the data as `data.json`, `data.base64`, or `data.links` with `data.hash`. An entry that carries a presentation MUST carry `format`, with one of the presentation formats of [VTB-DC-PRES-FMT]. The `proofs` member of `body` lists the `id` of each attachment.
+- [VTB-DC-MSG-4] **Attachments.** Documents and presentations given as `proofs` are entries of `attachments`. Each entry MUST carry `id` and `media_type`, and MUST carry the data as `data.json`, `data.base64`, or `data.links` with `data.hash`. An entry that carries a presentation MUST carry `format`, with one of the presentation formats of [VTB-DC-PRES-FMT]. The `proofs` member of `body` lists the `id` of each attachment. An onboarding summary ([VT-PROTO-OP-4]) is an entry of `attachments` that carries its bytes as `data.base64`, and the `summary` member of `body` holds the `id` of that entry. The digest of the summary is the digest of those bytes.
 
 | Message | Type | Section |
 | --- | --- | --- |
@@ -246,14 +247,14 @@ Fields of `body`:
 
 ### Information Request
 
-The `information-request` of [VT-PROTO-OP]. The validator sends it, any number of times.
+The `information-request` of [VT-PROTO-OP-2]. The validator sends it in an onboarding process. The issuer sends it in an issuance, before its offer ([VT-PROTO-ISS-1]). The sender sends it any number of times, in the exchange thread.
 
 Fields of `body`:
 
 - `items`: (required) object:
-  - `description`: (required) string, what the validator needs.
-  - `vtjscs`: (optional) array of strings, the VTJSC identifiers of the credentials whose presentation the validator asks. The presentation runs in a `request` of its own, with the identifier of this thread as `pthid` ([VTB-DC-THREAD-4]).
-- `url`: (optional) string, an `https` URL for an out-of-band step. The URL MUST be unique to this process.
+  - `description`: (required) string, what the sender needs.
+  - `vtjscs`: (optional) array of strings, the VTJSC identifiers of the credentials whose presentation the sender asks. The presentation runs in a `request` of its own, with the identifier of this thread as `pthid` ([VTB-DC-THREAD-4]).
+- `url`: (optional) string, an `https` URL for an out-of-band step. The URL MUST be unique to this exchange.
 - `expires`: (optional) date, after which the `url` is not valid.
 
 ```json
@@ -277,7 +278,7 @@ Fields of `body`:
 
 ### Information
 
-The `information` of [VT-PROTO-OP]. The applicant sends it in answer to an `information-request`.
+The `information` of [VT-PROTO-OP-2]. The applicant, or the holder in an issuance ([VT-PROTO-ISS-1]), sends it in answer to an `information-request`.
 
 Fields of `body`:
 
@@ -308,7 +309,7 @@ Fields of `body`:
 
 ### Validating
 
-The `validating` of [VT-PROTO-OP]. The validator sends it after it accepts the request, after each `information`, and after each completed out-of-band step.
+The `validating` of [VT-PROTO-OP]. The validator sends it after it accepts the request, after each `information`, and after each completed out-of-band step. In an issuance, the issuer sends it after each `information` and after each completed out-of-band step ([VT-PROTO-ISS-1]).
 
 Fields of `body`:
 
@@ -336,7 +337,7 @@ Fields of `body`:
 - `outcome`: (required) string, `validated` or `refused`.
 - `tx_hash`: (required when `outcome` is `validated`) string, the hash of the Validate Onboarding transaction.
 - `comment`: (optional) string.
-- `summary`: (optional) object, the onboarding summary that the validator digested on the entry ([VT-PROTO-OP-4]).
+- `summary`: (optional) string, the `id` of the attachment that carries the onboarding summary that the validator digested on the entry ([VT-PROTO-OP-4], [VTB-DC-MSG-4]).
 
 ```json
 {
@@ -350,8 +351,16 @@ Fields of `body`:
     "accreditation_id": "4821",
     "outcome": "validated",
     "tx_hash": "9F86D081884C7D659A2FEAA0C55AD015A3BF4F1B2B0B822CD15D6C15B0F00A08",
-    "summary": { "checks": ["registry", "address"], "validatedAt": "2026-12-15T10:00:00Z" }
-  }
+    "summary": "summary-1"
+  },
+  "attachments": [
+    {
+      "id": "summary-1",
+      "media_type": "application/pdf",
+      "filename": "onboarding-summary.pdf",
+      "data": { "base64": "JVBERi0xLjcK..." }
+    }
+  ]
 }
 ```
 
@@ -622,7 +631,7 @@ Fields of `body`:
 The `offer`, `credential-request` and `credential` of [VT-PROTO-ISS] are the `offer-credential`, `request-credential` and `issue-credential` messages of Issue Credential 2.0, carried in a DIDComm v2 envelope as [VTB-DC-ISS-1] gives it.
 
 - [VTB-DC-ISS-1] **Envelope.** The `type` of each message is `https://didcomm.org/issue-credential/2.0/<name>`. The fields of the message (`goal_code`, `comment`, `credential_preview`) are members of `body`. Each attachment that Issue Credential 2.0 places in `offers~attach`, `requests~attach` or `credentials~attach` is an entry of the top-level `attachments`, with an `id`, a `media_type` of `application/json`, the format identifier in `format`, and the content in `data.json` or `data.base64`, as the DIDComm v2 section of RFC 0884 gives it. `body` carries no `formats`. The messages of one issuance share one `thid`, and carry `pthid` as [VTB-DC-THREAD-3] gives it.
-- [VTB-DC-ISS-2] **Offer.** The `offer-credential` carries in `body`, in addition to the fields of Issue Credential 2.0: `vtjsc` (required, string), `issuer_did` (required, string), `exchange_required` (required, boolean), and `summary` (optional, object, [VT-PROTO-OP-4]). `replaces` (optional, string, the `exchange_id` of the issuance this credential replaces, [VT-PROTO-NOTIF-3]) is a member of `body`; `replacement_id` of Issue Credential 2.0 is not used. The `comment` of [VT-PROTO-ISS] is the `comment` of Issue Credential 2.0. The format-specific offer is one attachment, in the format that [VTB-DC-ISS-FMT] gives for the container of the schema.
+- [VTB-DC-ISS-2] **Offer.** The `offer-credential` carries in `body`, in addition to the fields of Issue Credential 2.0: `vtjsc` (required, string), `issuer_did` (required, string), `exchange_required` (required, boolean), and `summary` (optional, string, the `id` of the attachment that carries the onboarding summary, [VT-PROTO-OP-4], [VTB-DC-MSG-4]). That attachment carries no `format`. `replaces` (optional, string, the `exchange_id` of the issuance this credential replaces, [VT-PROTO-NOTIF-3]) is a member of `body`; `replacement_id` of Issue Credential 2.0 is not used. The `comment` of [VT-PROTO-ISS] is the `comment` of Issue Credential 2.0. The format-specific offer is one attachment, in the format that [VTB-DC-ISS-FMT] gives for the container of the schema.
 - [VTB-DC-ISS-3] **Credential request.** The `request-credential` carries `exchange_id` (required, string) in `body`. The format-specific request is one attachment, in the format that [VTB-DC-ISS-FMT] gives. When the format needs a signed attachment ([VTB-DC-ISS-W3C], [VTB-DC-ISS-SDJWT]), that attachment is a second entry of `attachments`, with `media_type` `application/json` and no `format`; its `id` is the `attachment_id` of the binding proof.
 - [VTB-DC-ISS-4] **Credential.** The `issue-credential` carries the credential as one attachment, in the format that [VTB-DC-ISS-FMT] gives. The `exchange_id` of the `credential` of [VT-PROTO-ISS] is the `exchange_id` of the `request-credential` of the thread; `issue-credential` carries no member for it. The issuer SHOULD set `please_ack` on it. The holder sends `ack` of Issue Credential 2.0 once it has stored the credential ([VT-PROTO-ISS-4]). A holder that discards the credential sends `error` ([VTB-DC-ERR]) with the code that [VT-PROTO-ISS-4] gives, or nothing.
 - [VTB-DC-ISS-5] **Proposal.** The `propose-credential` of Issue Credential 2.0 is not used. The holder asks for a credential with `issuance-request`.
@@ -691,7 +700,7 @@ The formats are defined by [Aries RFC 0771](https://github.com/hyperledger/aries
 
 #### [VTB-DC-ISS-SDJWT] SD-JWT VTCs
 
-- [VTB-DC-ISS-SDJWT-1] **Offer.** The offer attachment carries `binding_required` `true`, `binding_method` with `didcomm_signed_attachment` (`algs_supported`; `did_methods_supported`, which lists the DID method of the holder's verifiable service entry when the holder is a VS; `jwk_supported` `true` when the holder is a VUA; and a `nonce` that the issuer creates for this offer, from a cryptographically secure random source, with at least 120 bits of entropy), `selectively_disclosable_claims`, and `credential`: the claims of the credential to be issued, with `vct` and without `cnf` ([VT-PROTO-ISS-6]). The `summary` of [VT-PROTO-OP-4] is a member of `body`, not of the attachment.
+- [VTB-DC-ISS-SDJWT-1] **Offer.** The offer attachment carries `binding_required` `true`, `binding_method` with `didcomm_signed_attachment` (`algs_supported`; `did_methods_supported`, which lists the DID method of the holder's verifiable service entry when the holder is a VS; `jwk_supported` `true` when the holder is a VUA; and a `nonce` that the issuer creates for this offer, from a cryptographically secure random source, with at least 120 bits of entropy), `selectively_disclosable_claims`, and `credential`: the claims of the credential to be issued, with `vct` and without `cnf` ([VT-PROTO-ISS-6]). The `summary` of [VT-PROTO-OP-4] is not a member of the offer attachment ([VTB-DC-ISS-2]).
 - [VTB-DC-ISS-SDJWT-2] **Request.** The request attachment carries `binding_proof` with `didcomm_signed_attachment.attachment_id`: the `id` of a second attachment of the message, whose `data.base64` is the JSON `{"nonce": "<nonce of the offer>"}` and whose `data.jws` is the signature of the holder over it, with a protected header that carries `alg` and either `kid`, a DID URL of a verification method of the holder, or `jwk`, the public key. This signed attachment is the proof of possession of [VT-PROTO-ISS-6]: it is fresh because the nonce is the nonce of this offer. The issuer MUST verify the signature and the nonce before it signs the credential, and binds the key as `cnf.kid` or `cnf.jwk`.
 - [VTB-DC-ISS-SDJWT-3] **Credential.** The credential attachment carries `credential`: the SD-JWT in compact serialization with all its disclosures and no Key Binding JWT, as the `credential` member of `data.json`, with `media_type` `application/json`.
 - [VTB-DC-ISS-SDJWT-4] **Holder key.** When the holder is a VS, the signed attachment carries `kid`: a DID URL under the DID of its verifiable service entry, the party of the channel ([VTB-DC-CHAN-7]), in the `authentication` relationship of that DID Document; the issuer MUST verify that it is. When the holder is a VUA, the signed attachment carries `jwk`, and the credential binds the key as `cnf.jwk`.
