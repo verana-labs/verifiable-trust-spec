@@ -1215,9 +1215,9 @@ To verify that a `CredentialSchema` entry in a VPR is an Essential Credential Sc
 
 | Schema | Digest |
 |---|---|
-| ServiceCredential | `sha384-ITyuwDCaE8sGmfHfB7/yLl/Z3HrXJDd/KRTx/xma8drCRiojlAIlXmIPx3434Tjn` |
-| OrganizationCredential | `sha384-77HuX8eBpjHa++df+83wrJ64rpdBQpx6goEWAc3woSfgMfhwUsNABtyoW4zsAwhO` |
-| PersonaCredential | `sha384-KZJ0/QmMpuTkQq3EzOdh+I2jqL/UowT6pEnimiJOC23wko1i4RbG99fI+wEAogFd` |
+| ServiceCredential | `sha384-XkqZT8arIWoMps2FXZXc1kRdpkRQu0qJk7XQIFyuqK5q0IM0LYPPZ5pow3o0Ml+4` |
+| OrganizationCredential | `sha384-dg/AW5lCP7XfU7y6XsPVnccVHUQNPdcYzy/5YFYt1DM4R6UP5l8QcmoNr3S4Q1vl` |
+| PersonaCredential | `sha384-fY8Gyw31Hoj2buHf1/Lcoyb3yiUpbcqq4Za9utCrrbkkqQh1TuOjUJdAKhpvLibN` |
 | UserAgentCredential | `sha384-rIWkh3zBD1Ak7CNGpAwZ/ONSmf+ywOYSF3H60ULc9/a1ZYKv6EqiQMJ2dm8dOfjm` |
 | BadgeCredential | `sha384-r0nMakkDsSQ/BWKTVxiNFdw9ewPZ5gWjGqruVqfGE+u1pzOVSmARuDpBRjQI37ao` |
 
@@ -1265,7 +1265,7 @@ the resulting `json_schema` attribute will be the following JSON Schema.
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 2048
         },
         "name": {
@@ -1289,7 +1289,7 @@ the resulting `json_schema` attribute will be the following JSON Schema.
         },
         "logoUri": {
           "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 4096
         },
         "logoDigestSri": {
@@ -1303,7 +1303,7 @@ the resulting `json_schema` attribute will be the following JSON Schema.
         },
         "termsAndConditionsUri": {
           "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 4096
         },
         "termsAndConditionsDigestSri": {
@@ -1312,7 +1312,7 @@ the resulting `json_schema` attribute will be the following JSON Schema.
         },
         "privacyPolicyUri": {
           "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 4096
         },
         "privacyPolicyDigestSri": {
@@ -1476,7 +1476,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 2048
         },
         "legalName": {
@@ -1487,7 +1487,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
         },
         "logoUri": {
           "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 4096
         },
         "logoDigestSri": {
@@ -1884,7 +1884,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 2048
         },
         "name": {
@@ -1904,7 +1904,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
         },
         "avatarUri": {
           "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:\\S+$",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 4096
         },
         "avatarDigestSri": {
