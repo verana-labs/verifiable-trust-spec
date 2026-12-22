@@ -449,7 +449,7 @@ Example of a JSON Schema credential schema:
       "properties": {
         "id": {
           "type": "string",
-          "format": "uri"
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$"
         },
         "firstName": {
           "type": "string",
