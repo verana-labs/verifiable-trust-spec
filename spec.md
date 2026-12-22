@@ -1216,7 +1216,7 @@ To verify that a `CredentialSchema` entry in a VPR is an Essential Credential Sc
 | Schema | Digest |
 |---|---|
 | ServiceCredential | `sha384-XkqZT8arIWoMps2FXZXc1kRdpkRQu0qJk7XQIFyuqK5q0IM0LYPPZ5pow3o0Ml+4` |
-| OrganizationCredential | `sha384-dg/AW5lCP7XfU7y6XsPVnccVHUQNPdcYzy/5YFYt1DM4R6UP5l8QcmoNr3S4Q1vl` |
+| OrganizationCredential | `sha384-2JBA971kAIN6wiTFx/fENgsXjiQPyPiB7ASW4vE4+DAAkzmOSUGH8duLFMmYR76+` |
 | PersonaCredential | `sha384-fY8Gyw31Hoj2buHf1/Lcoyb3yiUpbcqq4Za9utCrrbkkqQh1TuOjUJdAKhpvLibN` |
 | UserAgentCredential | `sha384-rIWkh3zBD1Ak7CNGpAwZ/ONSmf+ywOYSF3H60ULc9/a1ZYKv6EqiQMJ2dm8dOfjm` |
 | BadgeCredential | `sha384-r0nMakkDsSQ/BWKTVxiNFdw9ewPZ5gWjGqruVqfGE+u1pzOVSmARuDpBRjQI37ao` |
@@ -1483,7 +1483,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
           "type": "string",
           "minLength": 1,
           "maxLength": 500,
-          "pattern": "^\\S+( \\S+)*$"
+          "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
         },
         "logoUri": {
           "type": "string",
@@ -1505,13 +1505,13 @@ The resulting `json_schema` attribute will be the following JSON Schema.
           "type": "string",
           "minLength": 1,
           "maxLength": 500,
-          "pattern": "^\\S+( \\S+)*$"
+          "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
         },
         "registrationAuthorityEntityId": {
           "type": "string",
           "minLength": 1,
           "maxLength": 500,
-          "pattern": "^\\S+( \\S+)*$"
+          "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
         },
         "otherRegistrations": {
           "type": "array",
@@ -1535,13 +1535,13 @@ The resulting `json_schema` attribute will be the following JSON Schema.
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 500,
-                "pattern": "^\\S+( \\S+)*$"
+                "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
               },
               "registrationAuthorityEntityId": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 500,
-                "pattern": "^\\S+( \\S+)*$"
+                "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
               }
             },
             "required": [
@@ -1596,7 +1596,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
           "type": "string",
           "minLength": 1,
           "maxLength": 500,
-          "pattern": "^\\S+( \\S+)*$"
+          "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
         },
         "legalAddress": {
           "type": "object",
@@ -1605,25 +1605,25 @@ The resulting `json_schema` attribute will be the following JSON Schema.
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^\\S+( \\S+)*$"
+              "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
             },
             "addressNumber": {
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^\\S+( \\S+)*$"
+              "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
             },
             "addressNumberWithinBuilding": {
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^\\S+( \\S+)*$"
+              "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
             },
             "mailRouting": {
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^\\S+( \\S+)*$"
+              "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
             },
             "additionalAddressLine": {
               "type": "array",
@@ -1633,14 +1633,14 @@ The resulting `json_schema` attribute will be the following JSON Schema.
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 500,
-                "pattern": "^\\S+( \\S+)*$"
+                "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
               }
             },
             "city": {
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^\\S+( \\S+)*$"
+              "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
             },
             "region": {
               "type": "string",
@@ -1654,7 +1654,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^\\S+( \\S+)*$"
+              "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
             }
           },
           "required": [
