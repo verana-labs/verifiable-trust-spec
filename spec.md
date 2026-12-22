@@ -449,7 +449,7 @@ Example of a JSON Schema credential schema:
       "properties": {
         "id": {
           "type": "string",
-          "format": "uri"
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$"
         },
         "firstName": {
           "type": "string",
@@ -1215,11 +1215,11 @@ To verify that a `CredentialSchema` entry in a VPR is an Essential Credential Sc
 
 | Schema | Digest |
 |---|---|
-| ServiceCredential | `sha384-0v+BAFGpnBX/RVqH9dUlMglxMrD4AKy4qUtb1lMN4iW9I2gO7XjcUfmGOf0oInP3` |
-| OrganizationCredential | `sha384-ctSGmgXm1D9k/Xf38JHQGBjoH/7UGfJ7+FFr5qIOtuEqVU1aVdAiK1ngfY7iIxJq` |
-| PersonaCredential | `sha384-upB036Jcqw2Z50NlVK7XqwjjnH7G+R53ilCdmhKv4YdA5ZBy6wygjBwkj4v/2ZV+` |
+| ServiceCredential | `sha384-XkqZT8arIWoMps2FXZXc1kRdpkRQu0qJk7XQIFyuqK5q0IM0LYPPZ5pow3o0Ml+4` |
+| OrganizationCredential | `sha384-2JBA971kAIN6wiTFx/fENgsXjiQPyPiB7ASW4vE4+DAAkzmOSUGH8duLFMmYR76+` |
+| PersonaCredential | `sha384-fY8Gyw31Hoj2buHf1/Lcoyb3yiUpbcqq4Za9utCrrbkkqQh1TuOjUJdAKhpvLibN` |
 | UserAgentCredential | `sha384-rIWkh3zBD1Ak7CNGpAwZ/ONSmf+ywOYSF3H60ULc9/a1ZYKv6EqiQMJ2dm8dOfjm` |
-| BadgeCredential | `sha384-PL0E06WW9ZsJUZh5BJDeJFUY6qSGyl9wG047XiAFGrxxSHorE2e+c7qyrNzbRqce` |
+| BadgeCredential | `sha384-r0nMakkDsSQ/BWKTVxiNFdw9ewPZ5gWjGqruVqfGE+u1pzOVSmARuDpBRjQI37ao` |
 
 The `$id` property is excluded because it contains the VPR-specific schema identifier, which varies across deployments. The remaining schema content is identical for all conforming ECS Ecosystems.
 
@@ -1265,7 +1265,7 @@ the resulting `json_schema` attribute will be the following JSON Schema.
       "properties": {
         "id": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 2048
         },
         "name": {
@@ -1289,7 +1289,7 @@ the resulting `json_schema` attribute will be the following JSON Schema.
         },
         "logoUri": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 4096
         },
         "logoDigestSri": {
@@ -1303,7 +1303,7 @@ the resulting `json_schema` attribute will be the following JSON Schema.
         },
         "termsAndConditionsUri": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 4096
         },
         "termsAndConditionsDigestSri": {
@@ -1312,7 +1312,7 @@ the resulting `json_schema` attribute will be the following JSON Schema.
         },
         "privacyPolicyUri": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 4096
         },
         "privacyPolicyDigestSri": {
@@ -1476,18 +1476,18 @@ The resulting `json_schema` attribute will be the following JSON Schema.
       "properties": {
         "id": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 2048
         },
         "legalName": {
           "type": "string",
           "minLength": 1,
           "maxLength": 500,
-          "pattern": "^\\S+( \\S+)*$"
+          "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
         },
         "logoUri": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 4096
         },
         "logoDigestSri": {
@@ -1505,13 +1505,13 @@ The resulting `json_schema` attribute will be the following JSON Schema.
           "type": "string",
           "minLength": 1,
           "maxLength": 500,
-          "pattern": "^\\S+( \\S+)*$"
+          "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
         },
         "registrationAuthorityEntityId": {
           "type": "string",
           "minLength": 1,
           "maxLength": 500,
-          "pattern": "^\\S+( \\S+)*$"
+          "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
         },
         "otherRegistrations": {
           "type": "array",
@@ -1535,13 +1535,13 @@ The resulting `json_schema` attribute will be the following JSON Schema.
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 500,
-                "pattern": "^\\S+( \\S+)*$"
+                "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
               },
               "registrationAuthorityEntityId": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 500,
-                "pattern": "^\\S+( \\S+)*$"
+                "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
               }
             },
             "required": [
@@ -1596,7 +1596,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
           "type": "string",
           "minLength": 1,
           "maxLength": 500,
-          "pattern": "^\\S+( \\S+)*$"
+          "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
         },
         "legalAddress": {
           "type": "object",
@@ -1605,25 +1605,25 @@ The resulting `json_schema` attribute will be the following JSON Schema.
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^\\S+( \\S+)*$"
+              "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
             },
             "addressNumber": {
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^\\S+( \\S+)*$"
+              "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
             },
             "addressNumberWithinBuilding": {
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^\\S+( \\S+)*$"
+              "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
             },
             "mailRouting": {
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^\\S+( \\S+)*$"
+              "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
             },
             "additionalAddressLine": {
               "type": "array",
@@ -1633,14 +1633,14 @@ The resulting `json_schema` attribute will be the following JSON Schema.
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 500,
-                "pattern": "^\\S+( \\S+)*$"
+                "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
               }
             },
             "city": {
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^\\S+( \\S+)*$"
+              "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
             },
             "region": {
               "type": "string",
@@ -1654,7 +1654,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^\\S+( \\S+)*$"
+              "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
             }
           },
           "required": [
@@ -1884,7 +1884,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
       "properties": {
         "id": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 2048
         },
         "name": {
@@ -1904,7 +1904,7 @@ The resulting `json_schema` attribute will be the following JSON Schema.
         },
         "avatarUri": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 4096
         },
         "avatarDigestSri": {
@@ -2017,7 +2017,7 @@ Credential subject object of schema MUST contain the following attributes:
 - `department` (string) (*optional*): organizational unit of the holder within the issuer's organization.  
   UTF8 charset, min length: 1 char, max length: 128 chars.
 
-- `email` (string) (*optional*): email address of the holder, which the issuer has verified that the holder controls ([ECS-BADGE-2]). MUST be a mailbox as defined by [RFC 5321](https://www.rfc-editor.org/rfc/rfc5321#section-4.1.2), written in ASCII with a dot-atom local part and a domain name: a quoted local part, an address literal and an internationalized address ([RFC 6531](https://www.rfc-editor.org/rfc/rfc6531)) are not permitted. The issuer MUST write the domain in lower case ([ECS-BADGE-4]). Enforced via the JSON Schema `pattern` below; the `format` `email` of the schema is an annotation, which a validator checks only when format assertion is enabled.  
+- `email` (string) (*optional*): email address of the holder, which the issuer has verified that the holder controls ([ECS-BADGE-2]). MUST be a mailbox as defined by [RFC 5321](https://www.rfc-editor.org/rfc/rfc5321#section-4.1.2), written in ASCII with a dot-atom local part and a domain name: a quoted local part, an address literal and an internationalized address ([RFC 6531](https://www.rfc-editor.org/rfc/rfc6531)) are not permitted. The issuer MUST write the domain in lower case ([ECS-BADGE-4]). Enforced via the JSON Schema `pattern` below.  
   Max length: 254 chars.
 
 - `phoneNumber` (string) (*optional*): telephone number of the holder, which the issuer has verified that the holder controls ([ECS-BADGE-2]), in [E.164](https://www.itu.int/rec/T-REC-E.164) format: `+` followed by the country code and the subscriber number, digits only (e.g., `+33612345678`); enforced via the JSON Schema `pattern` below.  
@@ -2087,7 +2087,6 @@ The resulting `json_schema` attribute will be the following JSON Schema.
         },
         "email": {
           "type": "string",
-          "format": "email",
           "pattern": "^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$",
           "maxLength": 254
         },

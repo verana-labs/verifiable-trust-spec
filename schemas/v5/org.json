@@ -10,18 +10,18 @@
       "properties": {
         "id": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 2048
         },
         "legalName": {
           "type": "string",
           "minLength": 1,
           "maxLength": 500,
-          "pattern": "^\\S+( \\S+)*$"
+          "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
         },
         "logoUri": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 4096
         },
         "logoDigestSri": {
@@ -39,13 +39,13 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 500,
-          "pattern": "^\\S+( \\S+)*$"
+          "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
         },
         "registrationAuthorityEntityId": {
           "type": "string",
           "minLength": 1,
           "maxLength": 500,
-          "pattern": "^\\S+( \\S+)*$"
+          "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
         },
         "otherRegistrations": {
           "type": "array",
@@ -69,13 +69,13 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 500,
-                "pattern": "^\\S+( \\S+)*$"
+                "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
               },
               "registrationAuthorityEntityId": {
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 500,
-                "pattern": "^\\S+( \\S+)*$"
+                "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
               }
             },
             "required": [
@@ -130,7 +130,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 500,
-          "pattern": "^\\S+( \\S+)*$"
+          "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
         },
         "legalAddress": {
           "type": "object",
@@ -139,25 +139,25 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^\\S+( \\S+)*$"
+              "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
             },
             "addressNumber": {
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^\\S+( \\S+)*$"
+              "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
             },
             "addressNumberWithinBuilding": {
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^\\S+( \\S+)*$"
+              "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
             },
             "mailRouting": {
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^\\S+( \\S+)*$"
+              "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
             },
             "additionalAddressLine": {
               "type": "array",
@@ -167,14 +167,14 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 500,
-                "pattern": "^\\S+( \\S+)*$"
+                "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
               }
             },
             "city": {
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^\\S+( \\S+)*$"
+              "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
             },
             "region": {
               "type": "string",
@@ -188,7 +188,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 500,
-              "pattern": "^\\S+( \\S+)*$"
+              "pattern": "^[^ \\t\\n\\r]+( [^ \\t\\n\\r]+)*$"
             }
           },
           "required": [
