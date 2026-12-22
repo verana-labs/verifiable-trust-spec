@@ -10,7 +10,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 2048
         },
         "name": {
@@ -37,7 +37,7 @@
         },
         "logoUri": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 4096
         },
         "logoDigestSri": {
@@ -51,7 +51,7 @@
         },
         "termsAndConditionsUri": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 4096
         },
         "termsAndConditionsDigestSri": {
@@ -60,7 +60,7 @@
         },
         "privacyPolicyUri": {
           "type": "string",
-          "format": "uri",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
           "maxLength": 4096
         },
         "privacyPolicyDigestSri": {
