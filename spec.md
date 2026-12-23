@@ -546,7 +546,7 @@ Two parties that verify the same credential must get the same result, so the lis
   | `did:web` | [did:web Method Specification](https://w3c-ccg.github.io/did-method-web/) |
   | `did:webvh` | [did:webvh DID Method v1.0](https://identity.foundation/didwebvh/v1.0/) |
 
-  The proofs and the keys of a `did:webvh` log follow that DID method, not [VT-SIG-2] to [VT-SIG-4]. The identifier that a [[ref: VUA]] instance uses on a [[ref: trusted channel]] is not concerned ([VT-CHAN-1]).
+  The proofs and the keys of a `did:webvh` log follow that DID method, not [VT-SIG-2] to [VT-SIG-4]. The DIDs that a binding defines for a [[ref: trusted channel]] and for the subject of a `PERSON` credential are not concerned ([VT-BIND-1]).
 
 - [VT-SIG-2] **Data Integrity cryptosuites.** The proof of a VTJSC, of a W3C VTC, of a Linked-VP and of the Verifiable Presentation of [VT-PRES-VS-7] is a `DataIntegrityProof` with a `cryptosuite` of this table.
 
