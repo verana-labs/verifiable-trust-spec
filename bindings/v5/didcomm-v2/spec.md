@@ -165,7 +165,7 @@ For a presentation request:
 - [VTB-DC-CHAN-5] **Rotation.** When the identifier of a VS is rotated ([VT-CHAN-5]), the VS opens new channels from its current identifier for every new exchange. It MAY carry the `from_prior` header of DIDComm Messaging in the first message that it sends from the new DID to a peer; the peer reads the rotation on the VPR whatever the header says ([VT-PROTO-NOTIF-4], [VT-PROTO-8]). The VS SHOULD send `service-state` over the channels established under the former identifier ([VT-PROTO-NOTIF-4]).
 - [VTB-DC-CHAN-6] **Before verification.** Until both parties are verified ([VT-PROTO-VERIF-3]), a party MUST NOT send a message of this binding other than the messages of the presentation exchange of [VT-PROTO-VERIF-2], the messages that [VT-PROTO-VERIF-3] exempts, and the DIDComm core messages (Trust Ping, Report Problem, Discover Features, Out-of-Band, Routing).
 - [VTB-DC-CHAN-7] **Channel.** A channel is a pair of parties, each a DID. The party of a VS is the DID of its verifiable service entry, whatever DID its messages are sent from ([VTB-DC-CHAN-8]); the party of a VUA is its `did:peer` ([VTB-DC-CHAN-4]). A channel is established when each party has received an authenticated message from the other. Two channels are the same channel when both parties are the same, and a channel is new when either party differs ([VTB-DC-RES-1]).
-- [VTB-DC-CHAN-8] **Peer DID of a VS.** The first message that a VS sends on a channel is sent from the DID of its verifiable service entry. On a channel, a VS MAY then send its messages from a `did:peer` DID (numalgo 4) asserted under that DID: the first message from the `did:peer` carries the `from_prior` header of DIDComm Messaging, a JWT with `iss` the DID of the entry and `sub` the `did:peer`, signed by an authentication key of the DID of the entry. The receiver MUST verify the JWT against the DID Document of its `iss`, and MUST accept the assertion only when `iss` is the party of the channel. It then addresses the VS at the `did:peer` and attributes its messages to the DID of the entry: the party of the channel does not change ([VTB-DC-CHAN-7], [VT-CHAN-3]), and [VT-CHAN-5], [VT-PROTO-8] and [VTB-DC-RES-2] apply to it. A VS MAY use a different `did:peer` on each channel. A receiver tells an assertion from a rotation ([VTB-DC-CHAN-5]) by the `sub` of the `from_prior` JWT: a `did:peer` is an assertion, verified as this rule gives it; any other DID is a rotation, and the receiver reads it on the VPR.
+- [VTB-DC-CHAN-8] **Peer DID of a VS.** The first message that a VS sends on a channel is sent from the DID of its verifiable service entry. On a channel, a VS MAY then send its messages from a `did:peer` DID (numalgo 4) asserted under that DID: the first message from the `did:peer` carries the `from_prior` header of DIDComm Messaging, a JWT with `iss` the DID of the entry and `sub` the `did:peer`, signed by an authentication key of the DID of the entry ([VTB-DC-MSG-5]). The receiver MUST verify the JWT against the DID Document of its `iss`, and MUST accept the assertion only when `iss` is the party of the channel. It then addresses the VS at the `did:peer` and attributes its messages to the DID of the entry: the party of the channel does not change ([VTB-DC-CHAN-7], [VT-CHAN-3]), and [VT-CHAN-5], [VT-PROTO-8] and [VTB-DC-RES-2] apply to it. A VS MAY use a different `did:peer` on each channel. A receiver tells an assertion from a rotation ([VTB-DC-CHAN-5]) by the `sub` of the `from_prior` JWT: a `did:peer` is an assertion, verified as this rule gives it; any other DID is a rotation, and the receiver reads it on the VPR.
 - [VTB-DC-CHAN-9] **Closing a channel.** A party closes a channel by rejecting every further message of its peer on the channel, whichever DID they are sent from. It MAY send a `problem-report` with code `e.p.trust` before it does. A party closes the channel when the verification of its peer fails ([VT-PROTO-VERIF-3], [VUA-CONN-VUA]).
 
 ## [VTB-DC-THREAD] Threads
@@ -187,6 +187,7 @@ For a presentation request:
 - [VTB-DC-MSG-2] **Encoding.** The fields of a `vt-flow` message are the members of its `body`, with the names and the JSON types that this section gives. A boolean is a JSON boolean. A UUID, a DID, a text, a digest, a transaction hash, a VTJSC identifier (the `id` of the VTJSC, a URL, [VT-JSON-SCHEMA-CRED-W3C]) and an accreditation identifier are JSON strings. A date is a JSON string in the `date-time` format of [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339). A party MUST ignore a member of `body` that it does not know ([VT-PROTO-1]).
 - [VTB-DC-MSG-3] **Headers.** Every message carries `id`, `type`, `from`, `to` and `created_time`. A message MAY carry `expires_time`. The thread headers follow [VTB-DC-THREAD].
 - [VTB-DC-MSG-4] **Attachments.** Documents and presentations given as `proofs` are entries of `attachments`. Each entry MUST carry `id` and `media_type`, and MUST carry the data as `data.json`, `data.base64`, or `data.links` with `data.hash`. An entry that carries a presentation MUST carry `format`, with one of the presentation formats of [VTB-DC-PRES-FMT]. The `proofs` member of `body` lists the `id` of each attachment. An onboarding summary ([VT-PROTO-OP-4]) is an entry of `attachments` that carries its bytes as `data.base64`, and the `summary` member of `body` holds the `id` of that entry. The digest of the summary is the digest of those bytes.
+- [VTB-DC-MSG-5] **Signatures.** A JWS of this binding (the `from_prior` JWT, a signed attachment) uses `EdDSA` ([RFC 8037](https://www.rfc-editor.org/rfc/rfc8037)) with an Ed25519 key, or an `alg` of [VT-SIG-6]. A `kid` names a `Multikey` ([VT-SIG-10]). A receiver MUST refuse any other JWS.
 
 | Message | Type | Section |
 | --- | --- | --- |
@@ -632,7 +633,7 @@ The `offer`, `credential-request` and `credential` of [VT-PROTO-ISS] are the `of
 
 - [VTB-DC-ISS-1] **Envelope.** The `type` of each message is `https://didcomm.org/issue-credential/2.0/<name>`. The fields of the message (`goal_code`, `comment`, `credential_preview`) are members of `body`. Each attachment that Issue Credential 2.0 places in `offers~attach`, `requests~attach` or `credentials~attach` is an entry of the top-level `attachments`, with an `id`, a `media_type` of `application/json`, the format identifier in `format`, and the content in `data.json` or `data.base64`, as the DIDComm v2 section of RFC 0884 gives it. `body` carries no `formats`. The messages of one issuance share one `thid`, and carry `pthid` as [VTB-DC-THREAD-3] gives it.
 - [VTB-DC-ISS-2] **Offer.** The `offer-credential` carries in `body`, in addition to the fields of Issue Credential 2.0: `vtjsc` (required, string), `issuer_did` (required, string), `exchange_required` (required, boolean), and `summary` (optional, string, the `id` of the attachment that carries the onboarding summary, [VT-PROTO-OP-4], [VTB-DC-MSG-4]). That attachment carries no `format`. `replaces` (optional, string, the `exchange_id` of the issuance this credential replaces, [VT-PROTO-NOTIF-3]) is a member of `body`; `replacement_id` of Issue Credential 2.0 is not used. The `comment` of [VT-PROTO-ISS] is the `comment` of Issue Credential 2.0. The format-specific offer is one attachment, in the format that [VTB-DC-ISS-FMT] gives for the container of the schema.
-- [VTB-DC-ISS-3] **Credential request.** The `request-credential` carries `exchange_id` (required, string) in `body`. The format-specific request is one attachment, in the format that [VTB-DC-ISS-FMT] gives. When the format needs a signed attachment ([VTB-DC-ISS-W3C], [VTB-DC-ISS-SDJWT]), that attachment is a second entry of `attachments`, with `media_type` `application/json` and no `format`; its `id` is the `attachment_id` of the binding proof.
+- [VTB-DC-ISS-3] **Credential request.** The `request-credential` carries `exchange_id` (required, string) in `body`. The format-specific request is one attachment, in the format that [VTB-DC-ISS-FMT] gives. When the format needs a signed attachment ([VTB-DC-ISS-W3C], [VTB-DC-ISS-SDJWT], [VTB-DC-MSG-5]), that attachment is a second entry of `attachments`, with `media_type` `application/json` and no `format`; its `id` is the `attachment_id` of the binding proof.
 - [VTB-DC-ISS-4] **Credential.** The `issue-credential` carries the credential as one attachment, in the format that [VTB-DC-ISS-FMT] gives. The `exchange_id` of the `credential` of [VT-PROTO-ISS] is the `exchange_id` of the `request-credential` of the thread; `issue-credential` carries no member for it. The issuer SHOULD set `please_ack` on it. The holder sends `ack` of Issue Credential 2.0 once it has stored the credential ([VT-PROTO-ISS-4]). A holder that discards the credential sends `error` ([VTB-DC-ERR]) with the code that [VT-PROTO-ISS-4] gives, or nothing.
 - [VTB-DC-ISS-5] **Proposal.** The `propose-credential` of Issue Credential 2.0 is not used. The holder asks for a credential with `issuance-request`.
 - [VTB-DC-ISS-6] **New offer in one exchange.** When the issuer voids an offer and sends a new one under the same `exchange_id` ([VT-PROTO-ISS-5]), it ends the Issue Credential 2.0 thread with its `problem-report` and opens a new thread, with the same `pthid`. The holder sends its `request-credential` in the new thread, with the same `exchange_id`.
@@ -653,8 +654,8 @@ The formats are defined by [Aries RFC 0771](https://github.com/hyperledger/aries
 
 #### [VTB-DC-ISS-W3C] W3C VTCs
 
-- [VTB-DC-ISS-W3C-1] **Offer.** The offer attachment carries `data_model_versions_supported` with the one value `2.0` and `credential`: the credential to be issued, without its proof ([VT-PROTO-ISS]). The holder of a W3C VTC is its `credentialSubject.id`. For a `SERVICE` schema, `binding_required` is `false`, no binding method is used, and `credentialSubject.id` is the DID of the holder's verifiable service entry. For a `PERSON` schema, `binding_required` is `true` and `binding_method` carries `didcomm_signed_attachment` (`algs_supported`; `did_methods_supported`, the DID methods that the issuer accepts, each of which resolves from the DID alone; and a `nonce` that the issuer creates for this offer, from a cryptographically secure random source, with at least 120 bits of entropy); the offered `credential` carries no `credentialSubject.id`, and the holder chooses the subject DID ([VTB-DC-ISS-W3C-2]).
-- [VTB-DC-ISS-W3C-2] **Request.** The request attachment carries `data_model_version` `2.0`. For a `SERVICE` schema, it carries no `binding_proof`. For a `PERSON` schema, it carries `binding_proof` with `didcomm_signed_attachment.attachment_id`: the `id` of a second attachment of the message ([VTB-DC-ISS-3]), whose `data.base64` is the JSON `{"nonce": "<nonce of the offer>"}` and whose `data.jws` is the signature of the holder over it, with a protected header that carries `alg` and `kid`, a DID URL in the `authentication` relationship of a DID of one of the methods of `did_methods_supported`. The issuer MUST verify the signature and the nonce before it signs the credential.
+- [VTB-DC-ISS-W3C-1] **Offer.** The offer attachment carries `data_model_versions_supported` with the one value `2.0` and `credential`: the credential to be issued, without its proof ([VT-PROTO-ISS]). The holder of a W3C VTC is its `credentialSubject.id`. For a `SERVICE` schema, `binding_required` is `false`, no binding method is used, and `credentialSubject.id` is the DID of the holder's verifiable service entry. For a `PERSON` schema, `binding_required` is `true` and `binding_method` carries `didcomm_signed_attachment` (`algs_supported`, from `EdDSA`, `ML-DSA-44` and `ML-DSA-65`, the algorithms of the keys of [VT-SIG-2]; `did_methods_supported` with the one value `key`; and a `nonce` that the issuer creates for this offer, from a cryptographically secure random source, with at least 120 bits of entropy); the offered `credential` carries no `credentialSubject.id`, and the holder chooses the subject DID ([VTB-DC-ISS-W3C-2]).
+- [VTB-DC-ISS-W3C-2] **Request.** The request attachment carries `data_model_version` `2.0`. For a `SERVICE` schema, it carries no `binding_proof`. For a `PERSON` schema, it carries `binding_proof` with `didcomm_signed_attachment.attachment_id`: the `id` of a second attachment of the message ([VTB-DC-ISS-3]), whose `data.base64` is the JSON `{"nonce": "<nonce of the offer>"}` and whose `data.jws` is the signature of the holder over it, with a protected header that carries `alg` and `kid`, the DID URL of the key of a `did:key`. The method-specific identifier of that `did:key` is the `publicKeyMultibase` of the key ([VT-SIG-10]). The issuer MUST verify the signature and the nonce before it signs the credential.
 - [VTB-DC-ISS-W3C-3] **Credential.** The credential attachment carries `credential`: the credential with its Data Integrity proof ([VT-CRED-W3C]). For a `PERSON` schema, its `credentialSubject.id` is the DID of the `kid` of the binding proof, as RFC 0809 gives it.
 
 ```json
@@ -698,9 +699,102 @@ The formats are defined by [Aries RFC 0771](https://github.com/hyperledger/aries
 }
 ```
 
+For a `PERSON` schema, the offer carries the binding method and no `credentialSubject.id`:
+
+```json
+{
+  "id": "b8c9d0e1-0002-4b1a-8f6c-2e5a7d3b9c1f",
+  "type": "https://didcomm.org/issue-credential/2.0/offer-credential",
+  "from": "did:webvh:QmU9...:issuer.example.com",
+  "to": ["did:peer:4zQmXk..."],
+  "thid": "b8c9d0e1-0002-4b1a-8f6c-2e5a7d3b9c1f",
+  "pthid": "b8c9d0e1-0001-4b1a-8f6c-2e5a7d3b9c1f",
+  "created_time": 1765803100,
+  "body": {
+    "vtjsc": "https://ecosystem.example.org/vtjsc/membership.json",
+    "issuer_did": "did:webvh:QmU9...:issuer.example.com",
+    "exchange_required": true,
+    "credential_preview": {
+      "@type": "https://didcomm.org/issue-credential/2.0/credential-preview",
+      "attributes": [{ "name": "memberLevel", "value": "Gold" }]
+    }
+  },
+  "attachments": [
+    {
+      "id": "offer-1",
+      "media_type": "application/json",
+      "format": "didcomm/w3c-di-vc-offer@v0.1",
+      "data": {
+        "json": {
+          "data_model_versions_supported": ["2.0"],
+          "binding_required": true,
+          "binding_method": {
+            "didcomm_signed_attachment": {
+              "algs_supported": ["EdDSA", "ML-DSA-44", "ML-DSA-65"],
+              "did_methods_supported": ["key"],
+              "nonce": "hK3pQ8vT2mXwZ5rB9cNdYg"
+            }
+          },
+          "credential": {
+            "@context": ["https://www.w3.org/ns/credentials/v2"],
+            "type": ["VerifiableCredential", "VerifiableTrustCredential", "MembershipCredential"],
+            "issuer": "did:webvh:QmU9...:issuer.example.com",
+            "credentialSchema": { "id": "https://ecosystem.example.org/vtjsc/membership.json", "type": "JsonSchemaCredential" },
+            "credentialSubject": { "memberLevel": "Gold" }
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+The request carries the binding proof and the signed attachment. The `data.base64` of the signed attachment decodes to `{"nonce":"hK3pQ8vT2mXwZ5rB9cNdYg"}`, and the protected header of its `data.jws` to `{"alg":"EdDSA","kid":"did:key:z6Mkkw...#z6Mkkw..."}`:
+
+```json
+{
+  "id": "b8c9d0e1-0003-4b1a-8f6c-2e5a7d3b9c1f",
+  "type": "https://didcomm.org/issue-credential/2.0/request-credential",
+  "from": "did:peer:4zQmXk...",
+  "to": ["did:webvh:QmU9...:issuer.example.com"],
+  "thid": "b8c9d0e1-0002-4b1a-8f6c-2e5a7d3b9c1f",
+  "pthid": "b8c9d0e1-0001-4b1a-8f6c-2e5a7d3b9c1f",
+  "created_time": 1765803200,
+  "body": {
+    "exchange_id": "3e5a7c91-2b4d-4f60-8a1c-9d7e6f5b4a32"
+  },
+  "attachments": [
+    {
+      "id": "request-1",
+      "media_type": "application/json",
+      "format": "didcomm/w3c-di-vc-request@v0.1",
+      "data": {
+        "json": {
+          "data_model_version": "2.0",
+          "binding_proof": {
+            "didcomm_signed_attachment": { "attachment_id": "binding-1" }
+          }
+        }
+      }
+    },
+    {
+      "id": "binding-1",
+      "media_type": "application/json",
+      "data": {
+        "base64": "eyJub25jZSI6ImhLM3BROHZUMm1Yd1o1ckI5Y05kWWcifQ",
+        "jws": {
+          "protected": "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDprZXk6ejZNa2t3...",
+          "signature": "3dZWsuru7QAVFUCtTd0s7uc1peYEijx4eyt5..."
+        }
+      }
+    }
+  ]
+}
+```
+
 #### [VTB-DC-ISS-SDJWT] SD-JWT VTCs
 
-- [VTB-DC-ISS-SDJWT-1] **Offer.** The offer attachment carries `binding_required` `true`, `binding_method` with `didcomm_signed_attachment` (`algs_supported`; `did_methods_supported`, which lists the DID method of the holder's verifiable service entry when the holder is a VS; `jwk_supported` `true` when the holder is a VUA; and a `nonce` that the issuer creates for this offer, from a cryptographically secure random source, with at least 120 bits of entropy), `selectively_disclosable_claims`, and `credential`: the claims of the credential to be issued, with `vct` and without `cnf` ([VT-PROTO-ISS-6]). The `summary` of [VT-PROTO-OP-4] is not a member of the offer attachment ([VTB-DC-ISS-2]).
+- [VTB-DC-ISS-SDJWT-1] **Offer.** The offer attachment carries `binding_required` `true`, `binding_method` with `didcomm_signed_attachment` (`algs_supported`, from the algorithms of [VT-SIG-6]; `did_methods_supported`, which lists the DID method of the holder's verifiable service entry when the holder is a VS; `jwk_supported` `true` when the holder is a VUA; and a `nonce` that the issuer creates for this offer, from a cryptographically secure random source, with at least 120 bits of entropy), `selectively_disclosable_claims`, and `credential`: the claims of the credential to be issued, with `vct` and without `cnf` ([VT-PROTO-ISS-6]). The `summary` of [VT-PROTO-OP-4] is not a member of the offer attachment ([VTB-DC-ISS-2]).
 - [VTB-DC-ISS-SDJWT-2] **Request.** The request attachment carries `binding_proof` with `didcomm_signed_attachment.attachment_id`: the `id` of a second attachment of the message, whose `data.base64` is the JSON `{"nonce": "<nonce of the offer>"}` and whose `data.jws` is the signature of the holder over it, with a protected header that carries `alg` and either `kid`, a DID URL of a verification method of the holder, or `jwk`, the public key. This signed attachment is the proof of possession of [VT-PROTO-ISS-6]: it is fresh because the nonce is the nonce of this offer. The issuer MUST verify the signature and the nonce before it signs the credential, and binds the key as `cnf.kid` or `cnf.jwk`.
 - [VTB-DC-ISS-SDJWT-3] **Credential.** The credential attachment carries `credential`: the SD-JWT in compact serialization with all its disclosures and no Key Binding JWT, as the `credential` member of `data.json`, with `media_type` `application/json`.
 - [VTB-DC-ISS-SDJWT-4] **Holder key.** When the holder is a VS, the signed attachment carries `kid`: a DID URL under the DID of its verifiable service entry, the party of the channel ([VTB-DC-CHAN-7]), in the `authentication` relationship of that DID Document; the issuer MUST verify that it is. When the holder is a VUA, the signed attachment carries `jwk`, and the credential binds the key as `cnf.jwk`.
@@ -712,7 +806,7 @@ The `presentation-request` and `presentation` of [VT-PRES-VS-MSG] are the `reque
 - [VTB-DC-PRES-1] **Envelope.** The `type` of each message is `https://didcomm.org/present-proof/2.0/<name>`. The fields of the message (`goal_code`, `comment`, `will_confirm`) are members of `body`. Each attachment that Present Proof 2.0 places in `request_presentations~attach` or `presentations~attach` is an entry of the top-level `attachments`, with an `id`, a `media_type` of `application/json`, the format identifier in `format`, and the content in `data.json` or `data.base64`, as the DIDComm v2 section of RFC 0882 gives it. `body` carries no `formats`. The two messages of one presentation share one `thid`, and carry the identifier of the exchange thread as `pthid` ([VTB-DC-THREAD-3]).
 - [VTB-DC-PRES-2] **Presentation request.** The `request-presentation` carries `exchange_id` (required, string) in `body`: the `exchange_id` of the credential answered. The request is one attachment, in the format that [VTB-DC-PRES-FMT] gives for the container of the schema. It carries the `nonce` of [VT-PRES-VS-MSG-2] where [VTB-DC-PRES-FMT] places it. One `request-presentation` asks one credential.
 - [VTB-DC-PRES-3] **Presentation.** The `presentation` is one attachment, in the format that [VTB-DC-PRES-FMT] gives. It is the presentation of the `exchange_id` of its thread. The verifier SHOULD set `will_confirm` `true` in its request, and sends `ack` of Present Proof 2.0 after it verifies the presentation ([VT-PRES-VS-7]).
-- [VTB-DC-PRES-4] **Verifier identifier.** Where a container names the verifier in the proof (the `aud` of a Key Binding JWT, the `domain` of a Verifiable Presentation, [VT-PRES-VS-MSG-3]), the identifier is the string `didcomm:` followed by the `from` DID of the verifier on the channel, with no path, query or fragment. For a VS, that DID is the DID of its verifiable service entry, the party of the channel ([VTB-DC-CHAN-7]). For a VUA verifier ([PRB-1]), it is the `did:peer` of the VUA on the channel. The holder MUST verify that the DID in the identifier is the `from` of the `request-presentation` or the DID that `from` is asserted under ([VTB-DC-CHAN-8]), and MUST refuse the request otherwise.
+- [VTB-DC-PRES-4] **Verifier identifier.** Where a container names the verifier in the proof (the `aud` of a Key Binding JWT, the `domain` of a Verifiable Presentation, [VT-PRES-VS-MSG-3]), the identifier is the string `didcomm:` followed by the DID of the verifier, the party of the channel ([VTB-DC-CHAN-7]), with no path, query or fragment. For a VS, that DID is the DID of its verifiable service entry. For a VUA verifier ([PRB-1]), it is the `did:peer` of the VUA on the channel. The holder MUST verify that the DID in the identifier is the `from` of the `request-presentation` or the DID that `from` is asserted under ([VTB-DC-CHAN-8]), and MUST refuse the request otherwise.
 - [VTB-DC-PRES-5] **Proposal.** The `propose-presentation` of Present Proof 2.0 is not used. The holder answers a `request` with `answer`.
 - [VTB-DC-PRES-6] **Anchored presentation.** For an anchored presentation ([VT-PRES-VS-9]), the verifier sends `request-presentation` right after the `answer`, the holder sends `presentation-digest` in the exchange thread, the verifier sends `exchange-recorded` in the exchange thread, and the holder then sends `presentation` in the Present Proof 2.0 thread of the request.
 
@@ -734,7 +828,7 @@ The formats are defined by [Aries RFC 0771](https://github.com/hyperledger/aries
 #### [VTB-DC-PRES-W3C] W3C VTCs
 
 - [VTB-DC-PRES-W3C-1] **Request.** The request attachment carries `dcql_query`: the DCQL query of [VT-PRES-VS-MSG-4], with one credential query of `format` `ldp_vc`, `meta.type_values` with one entry (`["https://www.w3.org/2018/credentials#VerifiableCredential"]`), and a `claims` entry whose `path` is `["credentialSchema", "id"]` and whose `values` holds the VTJSC identifier of the schema and nothing else; the schema is selected by that claim. It also carries `nonce`: the nonce of [VT-PRES-VS-MSG-2], encoded with the characters that RFC 0882 allows; and `audience`: the verifier identifier of [VTB-DC-PRES-4].
-- [VTB-DC-PRES-W3C-2] **Presentation.** The presentation attachment carries `vp_token`: an object with one member, named by the `id` of the credential query, whose value is an array of one Verifiable Presentation. The presentation holds the credential whole in `verifiableCredential` ([VT-PRES-VS-7]) and one Data Integrity proof, with `proofPurpose` `authentication`, `challenge` equal to the `nonce` of the request, `domain` equal to the `audience` of the request, and a `verificationMethod` that is a DID URL under the `credentialSubject.id` of the credential, in the `authentication` relationship of its DID Document. For a `SERVICE` schema, that DID is the DID of the holder's verifiable service entry, the party of the channel ([VTB-DC-CHAN-7]). For a `PERSON` schema, it is the DID that the holder bound at issuance ([VTB-DC-ISS-W3C-3]), whatever `from` the VUA uses on the channel. A W3C VTC whose `credentialSubject` has no `id`, or an `id` that is not a DID, has no holder DID and cannot be presented over a trusted channel. The holder MAY set `expires` on the proof ([VT-PRES-VS-8]).
+- [VTB-DC-PRES-W3C-2] **Presentation.** The presentation attachment carries `vp_token`: an object with one member, named by the `id` of the credential query, whose value is an array of one Verifiable Presentation. The presentation holds the credential whole in `verifiableCredential` ([VT-PRES-VS-7]) and one Data Integrity proof ([VT-SIG-2], [VT-SIG-3]), with `proofPurpose` `authentication`, `challenge` equal to the `nonce` of the request, `domain` equal to the `audience` of the request, and a `verificationMethod` that is a DID URL under the `credentialSubject.id` of the credential, in the `authentication` relationship of its DID Document. For a `SERVICE` schema, that DID is the DID of the holder's verifiable service entry, the party of the channel ([VTB-DC-CHAN-7]). For a `PERSON` schema, it is the DID that the holder bound at issuance ([VTB-DC-ISS-W3C-3]), whatever `from` the VUA uses on the channel. A W3C VTC whose `credentialSubject` has no `id`, or an `id` that is not a DID, has no holder DID and cannot be presented over a trusted channel. The holder MAY set `expires` on the proof ([VT-PRES-VS-8]).
 - [VTB-DC-PRES-W3C-3] **Holder binding.** The verifier sets `require_cryptographic_holder_binding` to `true`, or leaves it absent. A presentation without a proof is refused.
 
 #### [VTB-DC-PRES-SDJWT] SD-JWT VTCs
@@ -808,7 +902,7 @@ The formats are defined by [Aries RFC 0771](https://github.com/hyperledger/aries
 ## [VTB-DC-RES] Resumption
 
 - [VTB-DC-RES-1] **New channel.** A party resumes an exchange over a new channel with the same peer ([VT-PROTO-7], [VTB-DC-CHAN-7]) by sending, over that channel, the next message that the exchange awaits, with the `thid` of the exchange thread. The receiver finds the exchange by the `accreditation_id` or the `exchange_id` of the message, and by the `thid`. It continues from the last state it reached, and the state of the VPR prevails ([VT-PROTO-7]).
-- [VTB-DC-RES-2] **Same peer.** The receiver MUST resume an exchange only on a channel whose peer is the party that began it ([VTB-DC-CHAN-7]): for a VUA, the same `did:peer`; for a VS, the same verifiable service entry, under its current identifier ([VT-PROTO-8]). A message that names the exchange from another DID is answered with `error` `unknown-exchange`.
+- [VTB-DC-RES-2] **Same peer.** The receiver MUST resume an exchange only on a channel whose peer is the party that began it ([VTB-DC-CHAN-7]): for a VUA, the same `did:peer`; for a VS, the same verifiable service entry, under its current identifier ([VT-PROTO-8]). A message that names the exchange from another party is answered with `error` `unknown-exchange`.
 - [VTB-DC-RES-3] **Subthreads.** An Issue Credential 2.0 or Present Proof 2.0 thread does not continue over a new channel. The party that resumes opens a new thread with the same `pthid` and the same `exchange_id` ([VTB-DC-THREAD-6]): the issuer sends a new `offer-credential`, or the verifier a new `request-presentation`. An exchange that was recorded on the VPR is not recorded again ([VT-PROTO-3]): the issuer issues in the new thread the credential whose digest it anchored. When the digest of the presentation is recorded, the new `request-presentation` repeats the `nonce` and the `audience` of the request the holder digested against, which the verifier keeps with the exchange, and the holder sends exactly the presentation it digested. When no digest is recorded, the new request carries a new nonce ([VT-PRES-VS-MSG-2]).
 - [VTB-DC-RES-4] **Rotation.** Within the transition window of a former identifier ([VT-CHAN-5]), a party completes or resumes an exchange begun under that identifier over a channel established with the current identifier, as [VT-PROTO-8] gives it. The `from_prior` header of [VTB-DC-CHAN-5] names the former DID that the new channel continues; the peer reads the rotation on the VPR whatever the header says ([VT-PROTO-NOTIF-4]).
 
@@ -840,9 +934,10 @@ The formats are defined by [Aries RFC 0771](https://github.com/hyperledger/aries
 
 ### References
 
-- [Verifiable Trust v5 Specification](https://verana-labs.github.io/verifiable-trust-spec/): [VT-CHAN](https://verana-labs.github.io/verifiable-trust-spec/#vt-chan-trusted-channels), [VT-PROTO](https://verana-labs.github.io/verifiable-trust-spec/#vt-proto-verifiable-trust-protocol), [VT-PRES-VS](https://verana-labs.github.io/verifiable-trust-spec/#vt-pres-vs-credential-presentation), [VT-BIND](https://verana-labs.github.io/verifiable-trust-spec/#vt-bind-bindings), [VT-CRED-ANON](https://verana-labs.github.io/verifiable-trust-spec/#vt-cred-anon-anoncreds-verifiable-trust-credential-vtc), [VT-CRED-W3C](https://verana-labs.github.io/verifiable-trust-spec/#vt-cred-w3c-w3c-verifiable-trust-credential-vtc), [VT-CRED-SDJWT](https://verana-labs.github.io/verifiable-trust-spec/#vt-cred-sdjwt-sd-jwt-verifiable-trust-credential-vtc), [CIT](https://verana-labs.github.io/verifiable-trust-spec/#cit-credential-issued-to), [PRB](https://verana-labs.github.io/verifiable-trust-spec/#prb-presentation-requested-by), [VS-CONN-VS](https://verana-labs.github.io/verifiable-trust-spec/#vs-conn-vs-requirements-for-a-vs-to-accept-a-connection-from-another-service), [VS-CONN-VUA](https://verana-labs.github.io/verifiable-trust-spec/#vs-conn-vua-requirements-for-a-vs-to-accept-a-connection-from-a-vua), [VUA-REQ](https://verana-labs.github.io/verifiable-trust-spec/#vua-req-requirements-for-a-user-agent-to-qualify-as-a-verifiable-user-agent-vua).
+- [Verifiable Trust v5 Specification](https://verana-labs.github.io/verifiable-trust-spec/): [VT-CHAN](https://verana-labs.github.io/verifiable-trust-spec/#vt-chan-trusted-channels), [VT-PROTO](https://verana-labs.github.io/verifiable-trust-spec/#vt-proto-verifiable-trust-protocol), [VT-SIG](https://verana-labs.github.io/verifiable-trust-spec/#vt-sig-did-methods-signatures-and-keys), [VT-PRES-VS](https://verana-labs.github.io/verifiable-trust-spec/#vt-pres-vs-credential-presentation), [VT-BIND](https://verana-labs.github.io/verifiable-trust-spec/#vt-bind-bindings), [VT-CRED-ANON](https://verana-labs.github.io/verifiable-trust-spec/#vt-cred-anon-anoncreds-verifiable-trust-credential-vtc), [VT-CRED-W3C](https://verana-labs.github.io/verifiable-trust-spec/#vt-cred-w3c-w3c-verifiable-trust-credential-vtc), [VT-CRED-SDJWT](https://verana-labs.github.io/verifiable-trust-spec/#vt-cred-sdjwt-sd-jwt-verifiable-trust-credential-vtc), [CIT](https://verana-labs.github.io/verifiable-trust-spec/#cit-credential-issued-to), [PRB](https://verana-labs.github.io/verifiable-trust-spec/#prb-presentation-requested-by), [VS-CONN-VS](https://verana-labs.github.io/verifiable-trust-spec/#vs-conn-vs-requirements-for-a-vs-to-accept-a-connection-from-another-service), [VS-CONN-VUA](https://verana-labs.github.io/verifiable-trust-spec/#vs-conn-vua-requirements-for-a-vs-to-accept-a-connection-from-a-vua), [VUA-REQ](https://verana-labs.github.io/verifiable-trust-spec/#vua-req-requirements-for-a-user-agent-to-qualify-as-a-verifiable-user-agent-vua).
 - [DIDComm Messaging v2.1](https://identity.foundation/didcomm-messaging/spec/v2.1/): message structure, threads, attachments, authenticated encryption, `from_prior`, Out-of-Band 2.0, Report Problem 2.0.
 - [Peer DID Method Specification](https://identity.foundation/peer-did-method-spec/): `did:peer` numalgo 2 and 4.
+- [The did:key Method](https://w3c-ccg.github.io/did-key-spec/): the subject DID of a W3C VTC of a `PERSON` schema.
 - [Aries RFC 0453 Issue Credential 2.0](https://github.com/hyperledger/aries-rfcs/blob/main/features/0453-issue-credential-v2/README.md).
 - [Aries RFC 0454 Present Proof 2.0](https://github.com/hyperledger/aries-rfcs/blob/main/features/0454-present-proof-v2/README.md).
 - [Aries RFC 0771 AnonCreds Attachments](https://github.com/hyperledger/aries-rfcs/blob/main/features/0771-anoncreds-attachments/README.md).
